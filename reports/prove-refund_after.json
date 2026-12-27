@@ -1,0 +1,124 @@
+{
+  "backendAndRuntimeVerified": false,
+  "compiledBytecodeVerified": false,
+  "compilerVersion": "0.1.0",
+  "elapsedMs": 50,
+  "functionsInModule": 12,
+  "functionsSelected": 1,
+  "limits": {
+    "executionSteps": 16384,
+    "liveSymbolicPaths": 128,
+    "loopIterations": 64
+  },
+  "mode": "smt-proof",
+  "requestedCases": null,
+  "results": [
+    {
+      "checked": 4,
+      "detail": "Source contracts and checked arithmetic only; no bytecode proof.",
+      "discarded": 0,
+      "findings": [
+        {
+          "counterexample": {},
+          "kind": "arithmetic bounds",
+          "location": {
+            "column": 16,
+            "file": "/home/user/yufti/main.qora",
+            "line": 123,
+            "offset": 4147,
+            "sourceLine": "        return deposit - price;"
+          },
+          "message": "No counterexample under the declared requires clauses and checked execution semantics.",
+          "status": "PROVED"
+        },
+        {
+          "counterexample": {},
+          "kind": "ensures",
+          "location": {
+            "column": 17,
+            "file": "/home/user/yufti/main.qora",
+            "line": 120,
+            "offset": 4066,
+            "sourceLine": "        ensures result <= deposit"
+          },
+          "message": "No counterexample under the declared requires clauses and checked execution semantics.",
+          "status": "PROVED"
+        },
+        {
+          "counterexample": {},
+          "kind": "arithmetic bounds",
+          "location": {
+            "column": 17,
+            "file": "/home/user/yufti/main.qora",
+            "line": 121,
+            "offset": 4100,
+            "sourceLine": "        ensures price + result == deposit"
+          },
+          "message": "No counterexample under the declared requires clauses and checked execution semantics.",
+          "status": "PROVED"
+        },
+        {
+          "counterexample": {},
+          "kind": "ensures",
+          "location": {
+            "column": 17,
+            "file": "/home/user/yufti/main.qora",
+            "line": 121,
+            "offset": 4100,
+            "sourceLine": "        ensures price + result == deposit"
+          },
+          "message": "No counterexample under the declared requires clauses and checked execution semantics.",
+          "status": "PROVED"
+        }
+      ],
+      "function": "refund_after",
+      "status": "PROVED_SUBSET"
+    }
+  ],
+  "schemaVersion": 1,
+  "scope": "source-level pure-function subset",
+  "seed": null,
+  "selection": "refund_after",
+  "solver": {
+    "timeoutMs": 5000,
+    "version": "Z3 version 5.5.0 - 64 bit"
+  },
+  "sources": [
+    {
+      "path": "/home/user/yufti/main.qora",
+      "sha256": "cd4f8c07611f79d7971be65b0720149fd9cec6e82be44bbfe02ad45d43a27a85"
+    },
+    {
+      "path": "qora.token",
+      "sha256": "9636194d79941cea397dce8c10f0f32d5115845266f36bb054cd5de1a5d8aaee"
+    },
+    {
+      "path": "qora.accounts",
+      "sha256": "8b72827a2e341eebcfae3eea308a26bf7ff4118a1b078c0aefe89d8485fefdcc"
+    },
+    {
+      "path": "qora.system",
+      "sha256": "65bc98d7372a5b3c825c8d99c8c71819eacdc68e61dbce7785d05b1e7a212ddd"
+    },
+    {
+      "path": "qora.clock",
+      "sha256": "6c9769aaa36b99aeaae8ea9ff12266c33dcf588d2cbc882a90a8a32c724eb687"
+    }
+  ],
+  "status": "PASSED_SUBSET",
+  "timestampUnixMs": 1798375768135,
+  "unselectedFunctions": [
+    "next_highest",
+    "next_second",
+    "clearing_price",
+    "create_auction",
+    "commit_bid",
+    "reveal_bid",
+    "settle",
+    "refund_loser",
+    "forfeit",
+    "expire",
+    "reclaim"
+  ],
+  "wholeProgramVerified": false
+}

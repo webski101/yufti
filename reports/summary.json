@@ -1,0 +1,98 @@
+{
+  "scope": "Pure functions only. Instructions, accounts, CPI and bytecode are not proved.",
+  "source": {
+    "file": "main.qora",
+    "sha256": "cd4f8c07611f79d7971be65b0720149fd9cec6e82be44bbfe02ad45d43a27a85"
+  },
+  "functions": {
+    "next_highest": {
+      "prove": {
+        "status": "PROVED_SUBSET",
+        "checked": 6,
+        "discarded": 0
+      },
+      "property": {
+        "status": "TESTED_SUBSET",
+        "checked": 1000,
+        "discarded": 0
+      },
+      "fuzz": {
+        "status": "TESTED_SUBSET",
+        "checked": 10000,
+        "discarded": 0
+      }
+    },
+    "next_second": {
+      "prove": {
+        "status": "PROVED_SUBSET",
+        "checked": 15,
+        "discarded": 0
+      },
+      "property": {
+        "status": "TESTED_SUBSET",
+        "checked": 512,
+        "discarded": 488
+      },
+      "fuzz": {
+        "status": "TESTED_SUBSET",
+        "checked": 5286,
+        "discarded": 4714
+      }
+    },
+    "clearing_price": {
+      "prove": {
+        "status": "PROVED_SUBSET",
+        "checked": 8,
+        "discarded": 0
+      },
+      "property": {
+        "status": "TESTED_SUBSET",
+        "checked": 371,
+        "discarded": 629
+      },
+      "fuzz": {
+        "status": "TESTED_SUBSET",
+        "checked": 3630,
+        "discarded": 6370
+      }
+    },
+    "refund_after": {
+      "prove": {
+        "status": "PROVED_SUBSET",
+        "checked": 4,
+        "discarded": 0
+      },
+      "property": {
+        "status": "TESTED_SUBSET",
+        "checked": 510,
+        "discarded": 490
+      },
+      "fuzz": {
+        "status": "TESTED_SUBSET",
+        "checked": 5294,
+        "discarded": 4706
+      }
+    }
+  },
+  "broken": {
+    "next_second": {
+      "status": "FAILED",
+      "counterexample": {
+        "amount": "2",
+        "highest": "1",
+        "second": "0"
+      },
+      "violated": "ensures amount <= highest || result == highest"
+    },
+    "clearing_price": {
+      "status": "FAILED",
+      "counterexample": {
+        "highest": "1",
+        "reserve": "1",
+        "second": "0"
+      },
+      "violated": "ensures reserve <= result"
+    }
+  },
+  "solver": "Z3 version 5.5.0 - 64 bit"
+}

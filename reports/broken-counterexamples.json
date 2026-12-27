@@ -1,0 +1,87 @@
+{
+  "backendAndRuntimeVerified": false,
+  "compiledBytecodeVerified": false,
+  "compilerVersion": "0.1.0",
+  "elapsedMs": 165,
+  "functionsInModule": 2,
+  "functionsSelected": 2,
+  "limits": {
+    "executionSteps": 16384,
+    "liveSymbolicPaths": 128,
+    "loopIterations": 64
+  },
+  "mode": "smt-proof",
+  "requestedCases": null,
+  "results": [
+    {
+      "checked": 2,
+      "detail": "Stopped at the first failed obligation; remaining obligations are not claimed proved.",
+      "discarded": 0,
+      "findings": [
+        {
+          "counterexample": {
+            "amount": "2",
+            "highest": "1",
+            "second": "0"
+          },
+          "kind": "ensures",
+          "location": {
+            "column": 17,
+            "file": "/home/user/yufti/proofs/broken.qora",
+            "line": 7,
+            "offset": 372,
+            "sourceLine": "        ensures amount <= highest || result == highest"
+          },
+          "message": "Counterexample reproduced by the concrete source interpreter: ensures evaluated false: ((2 <= 1) || (0 == 1))",
+          "status": "FAILED"
+        }
+      ],
+      "function": "next_second",
+      "status": "FAILED"
+    },
+    {
+      "checked": 1,
+      "detail": "Stopped at the first failed obligation; remaining obligations are not claimed proved.",
+      "discarded": 0,
+      "findings": [
+        {
+          "counterexample": {
+            "highest": "1",
+            "reserve": "1",
+            "second": "0"
+          },
+          "kind": "ensures",
+          "location": {
+            "column": 17,
+            "file": "/home/user/yufti/proofs/broken.qora",
+            "line": 19,
+            "offset": 754,
+            "sourceLine": "        ensures reserve <= result"
+          },
+          "message": "Counterexample reproduced by the concrete source interpreter: ensures evaluated false: (1 <= 0)",
+          "status": "FAILED"
+        }
+      ],
+      "function": "clearing_price",
+      "status": "FAILED"
+    }
+  ],
+  "schemaVersion": 1,
+  "scope": "source-level pure-function subset",
+  "seed": null,
+  "selection": null,
+  "solver": {
+    "timeoutMs": 5000,
+    "version": "Z3 version 5.5.0 - 64 bit"
+  },
+  "sources": [
+    {
+      "path": "/home/user/yufti/proofs/broken.qora",
+      "sha256": "a62cc6998b596cc5f1c3d73ae96d1371111fcd93680a725f727ea7ac32e7037b"
+    }
+  ],
+  "status": "INCOMPLETE_OR_FAILED",
+  "timestampUnixMs": 1798375768331,
+  "unselectedFunctions": [],
+  "wholeProgramVerified": false
+}

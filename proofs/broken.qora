@@ -1,0 +1,24 @@
+// Deliberately wrong. Each function is a plausible mistake in second-price
+// logic, and `npm run prove` requires Z3 to find a counterexample for it.
+program BrokenYufti {
+    // Forgets that a new leader pushes the old highest bid down to second.
+    function next_second(highest: u64, second: u64, amount: u64) -> u64
+        requires second <= highest
+        ensures amount <= highest || result == highest
+    {
+        if (amount > second && amount <= highest) {
+            return amount;
+        }
+        return second;
+    }
+
+    // Charges the second bid and ignores the reserve.
+    function clearing_price(highest: u64, second: u64, reserve: u64) -> u64
+        requires second <= highest
+        requires reserve <= highest
+        ensures reserve <= result
+        ensures result <= highest
+    {
+        return second;
+    }
+}

@@ -1,0 +1,68 @@
+{
+  "backendAndRuntimeVerified": false,
+  "compiledBytecodeVerified": false,
+  "compilerVersion": "0.1.0",
+  "elapsedMs": 12,
+  "functionsInModule": 12,
+  "functionsSelected": 1,
+  "limits": {
+    "executionSteps": 16384,
+    "liveSymbolicPaths": 128,
+    "loopIterations": 64
+  },
+  "mode": "fuzz",
+  "requestedCases": 10000,
+  "results": [
+    {
+      "checked": 3630,
+      "detail": "Fuzz: seed=42, requested cases=10000. Concrete source interpreter only; finite testing is not proof.",
+      "discarded": 6370,
+      "findings": [],
+      "function": "clearing_price",
+      "status": "TESTED_SUBSET"
+    }
+  ],
+  "schemaVersion": 1,
+  "scope": "source-level pure-function subset",
+  "seed": 42,
+  "selection": "clearing_price",
+  "solver": null,
+  "sources": [
+    {
+      "path": "/home/user/yufti/main.qora",
+      "sha256": "cd4f8c07611f79d7971be65b0720149fd9cec6e82be44bbfe02ad45d43a27a85"
+    },
+    {
+      "path": "qora.token",
+      "sha256": "9636194d79941cea397dce8c10f0f32d5115845266f36bb054cd5de1a5d8aaee"
+    },
+    {
+      "path": "qora.accounts",
+      "sha256": "8b72827a2e341eebcfae3eea308a26bf7ff4118a1b078c0aefe89d8485fefdcc"
+    },
+    {
+      "path": "qora.system",
+      "sha256": "65bc98d7372a5b3c825c8d99c8c71819eacdc68e61dbce7785d05b1e7a212ddd"
+    },
+    {
+      "path": "qora.clock",
+      "sha256": "6c9769aaa36b99aeaae8ea9ff12266c33dcf588d2cbc882a90a8a32c724eb687"
+    }
+  ],
+  "status": "PASSED_SUBSET",
+  "timestampUnixMs": 1798375768162,
+  "unselectedFunctions": [
+    "next_highest",
+    "next_second",
+    "refund_after",
+    "create_auction",
+    "commit_bid",
+    "reveal_bid",
+    "settle",
+    "refund_loser",
+    "forfeit",
+    "expire",
+    "reclaim"
+  ],
+  "wholeProgramVerified": false
+}
