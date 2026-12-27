@@ -8,6 +8,8 @@ Yufti is a sealed-bid, second-price SPL token auction on Solana, written in [Qor
 
 **Watch the bids open:** [webski101.github.io/yufti](https://webski101.github.io/yufti/)
 
+[![Yufti replaying a real Devnet auction](web/og.png)](https://webski101.github.io/yufti/)
+
 ## In 60 seconds
 
 On a public chain, an open auction shows every bid to everyone. Bidders wait, snipe and shade their bids. Yufti hides the bids until bidding is over, and charges the winner the second-highest bid, so bidding what the item is worth to you is the sensible strategy.
@@ -29,7 +31,7 @@ flowchart TD
 2. **Reveal.** Each bidder publishes the amount and salt. The program re-derives the address and compares it with the commitment.
 3. **Settle.** Anyone can trigger it. The winner pays `max(second bid, reserve)` and gets the rest of the deposit back.
 
-The [reveal page](https://webski101.github.io/yufti/) replays the real Devnet auction below, envelope by envelope. It also creates a salt and commitment in your browser. To run it locally, use `npm run web` and open http://127.0.0.1:8080/web/.
+The [reveal page](https://webski101.github.io/yufti/) replays both Devnet auctions below, transaction by transaction. Sealed bids show as ciphertext and turn into prices as they open. It also creates a salt and commitment in your browser. To run it locally, use `npm run web` and open http://127.0.0.1:8080/web/.
 
 ## Why the PDA commitment works
 
@@ -224,7 +226,7 @@ To run your own Devnet auctions, install the Solana CLI and use `npm run devnet 
 | [main.qora](main.qora) | The program |
 | [lib/yufti.mjs](lib/yufti.mjs) | Client driven by the generated IDL |
 | [tests/](tests/) | VM tests, random auctions, browser seal tests |
-| [web/](web/) | Reveal page and seal tool, no dependencies and no wallet |
+| [web/](web/) | Reveal page and seal tool, no dependencies and no wallet. Fonts are Funnel and Geist Mono, under the [SIL Open Font License](web/fonts/) |
 | [scripts/](scripts/) | Build, proofs, mutation check, Devnet runner |
 
 ## Limitations

@@ -3,72 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yufti: a sealed-bid auction, replayed from Solana Devnet</title>
-<meta name="description" content="Bid in secret. Highest bidder wins, but pays the second-highest price. Replay a real Devnet auction.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='5' width='32' height='22' rx='2' fill='%23e9d9b6'/%3E%3Cpath d='M0 6l16 12L32 6' fill='none' stroke='%23a98d56' stroke-width='2'/%3E%3Ccircle cx='16' cy='17' r='5' fill='%23a3262a'/%3E%3C/svg%3E">
+<title>Yufti sealed auctions</title>
+<meta name="description" content="Bid in secret, pay the second price. Sealed-bid token auctions on Solana Devnet, replayed from real transactions.">
+<meta name="theme-color" content="#0d0e11">
+<meta property="og:title" content="Yufti: bid in secret, pay the second price">
+<meta property="og:description" content="Sealed-bid token auctions on Solana Devnet, written in Qora. Replay a real one, transaction by transaction.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://webski101.github.io/yufti/web/">
+<meta property="og:image" content="https://webski101.github.io/yufti/web/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234a63f0'/%3E%3Cpath d='M7 25V13h4v12zM21 25V17h4v8z' fill='%23fff' opacity='.55'/%3E%3Cpath d='M14 25V7h4v18z' fill='%23fff' opacity='.3'/%3E%3Cpath d='M14 25V13h4v12z' fill='%23ffe08a'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="skip" href="#app">Skip to the auction</a>
+<header class="top">
+  <a class="logo" href="#app" aria-label="Yufti">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4a63f0"/><path d="M7 25V13h4v12zM21 25V17h4v8z" fill="#fff" opacity=".55"/><path d="M14 25V7h4v18z" fill="#fff" opacity=".3"/><path d="M14 25V13h4v12z" fill="#ffe08a"/></svg>
+    Yufti</a>
+  <nav aria-label="Page">
+    <a href="#app">Auctions</a><a href="#ticket">Seal a bid</a><a href="#how">How it works</a>
+  </nav>
+  <span class="net">Solana Devnet</span>
+  <a class="btn small" href="https://github.com/webski101/yufti">GitHub</a>
+</header>
+
 <main>
-  <header>
-    <p class="name">Yufti</p>
-    <h1>Bid in secret. Highest bidder wins, but pays the second-highest price.</h1>
-    <p id="intro">Loading the recorded Devnet auction.</p>
-  </header>
+  <div class="intro">
+    <h1>Bid in secret. Pay the second price.</h1>
+    <p id="intro">Sealed token auctions on Solana. Press play to replay a real one: every step is a Devnet transaction.</p>
+  </div>
 
-  <section id="replay" aria-labelledby="replay-title" hidden>
-    <div class="head">
-      <h2 id="replay-title">The auction</h2>
-      <p id="terms"></p>
-    </div>
-    <p id="status" role="status"></p>
-    <div class="actions">
-      <button id="next" type="button">Open the first envelope</button>
-      <button id="reset" type="button" class="quiet" hidden>Seal them again</button>
-    </div>
-    <ol id="envelopes"></ol>
-    <div id="result" hidden></div>
-  </section>
+  <div id="app" hidden>
+    <div class="lots" role="group" aria-label="Choose an auction" id="lots"></div>
 
-  <section id="refused" aria-labelledby="refused-title" hidden>
-    <h2 id="refused-title">What the program refused</h2>
-    <p>Each of these was sent to Devnet on purpose and failed on-chain with the error shown.</p>
-    <ul id="rejections"></ul>
-  </section>
-
-  <section id="seal" aria-labelledby="seal-title">
-    <h2 id="seal-title">Seal your own bid</h2>
-    <p>This makes a salt and commitment in your browser. It sends nothing and never asks for a wallet.</p>
-    <form id="form" novalidate>
-      <label for="auction">Auction address</label>
-      <input id="auction" autocomplete="off" autocapitalize="off" spellcheck="false" required>
-      <label for="bidder">Your wallet address</label>
-      <input id="bidder" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Public address only, never a private key" required>
-      <label for="amount">Your bid in SOL</label>
-      <input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.018" required>
-      <p id="error" role="alert"></p>
-      <button type="submit">Create the seal</button>
-    </form>
-    <div id="sealed" hidden>
-      <p class="warning"><strong>Save the salt before you commit.</strong> Without it and the exact amount you cannot open your bid, and you lose the bond. Nobody can recover it for you. Keep it secret until the reveal phase.</p>
-      <dl>
-        <dt>Salt (secret)</dt><dd><code id="out-salt"></code></dd>
-        <dt>Amount (secret)</dt><dd><code id="out-amount"></code></dd>
-        <dt>Commitment (public)</dt><dd><code id="out-commitment"></code></dd>
-      </dl>
-      <div class="actions">
-        <button id="save" type="button">Download the secret file</button>
-        <button id="copy" type="button" class="quiet">Copy the salt</button>
+    <div class="cols">
+      <div class="col">
+      <section class="market" aria-label="Auction replay">
+        <div id="banner" role="status"><strong id="headline"></strong><span id="clock"></span></div>
+        <div class="player">
+          <button id="play" type="button" class="btn main">Play</button>
+          <button id="back" type="button" class="btn icon" aria-label="Previous transaction"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button>
+          <button id="forward" type="button" class="btn icon" aria-label="Next transaction"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button>
+          <div class="scrub"><div id="ticks" aria-hidden="true"></div><input id="range" type="range" min="0" step="1" aria-label="Transaction"></div>
+          <span id="count"></span>
+        </div>
+        <dl class="kpis" id="kpis"></dl>
+        <div class="plot" id="plot"></div>
+        <div class="xaxis" id="xaxis"></div>
+        <div class="legend"><span class="k-sealed">Sealed, any amount up to the deposit</span><span class="k-open">Opened bid</span><span class="k-price">Clearing price</span><span class="k-reserve">Reserve</span></div>
+      </section>
+      <section class="activity" aria-labelledby="activity-title">
+        <div class="bar-head"><h2 id="activity-title">Activity</h2>
+          <div class="seg" role="group" aria-label="Filter activity"><button type="button" id="f-all" aria-pressed="true">All</button><button type="button" id="f-bad" aria-pressed="false">Rejected</button></div></div>
+        <ol id="feed"></ol>
+      </section>
       </div>
-      <p id="saved" role="status"></p>
+      <div class="col">
+      <section class="ticket" id="ticket" aria-labelledby="ticket-title">
+        <h2 id="ticket-title">Seal a bid</h2>
+        <form id="form" novalidate>
+          <div class="field big">
+            <label for="amount">Your secret bid</label>
+            <div class="row"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.0" required><span class="token"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5h11l-2 2.4h-11zM3.5 8.8h11l2 2.4h-11zM5.5 12.6h11l-2 2.4h-11z"/></svg>SOL</span></div>
+            <div class="row chips"><span id="cap"></span><button type="button" id="min">Reserve</button><button type="button" id="max">Max</button></div>
+          </div>
+          <div class="field">
+            <label for="bidder">Wallet address</label>
+            <input id="bidder" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Public address, never a private key" required>
+          </div>
+          <details class="field"><summary>Auction address</summary>
+            <input id="auction" aria-label="Auction address" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+          </details>
+          <p id="whatif"></p>
+          <p id="error" role="alert"></p>
+          <button type="submit" class="btn main wide">Create the seal</button>
+          <p class="fine">Runs in your browser. No wallet connection, and nothing is sent.</p>
+        </form>
+        <div id="sealed" hidden>
+          <p class="warning"><strong>Save the salt before you commit.</strong> Without it and the exact amount you cannot open your bid, and you lose the bond. Keep it secret until the reveal phase.</p>
+          <dl>
+            <dt>Commitment <span>public</span></dt><dd><code id="out-commitment"></code></dd>
+            <dt>Salt <span class="hush">secret</span></dt><dd><code id="out-salt"></code></dd>
+            <dt>Amount <span class="hush">secret</span></dt><dd><code id="out-amount"></code></dd>
+          </dl>
+          <div class="pair"><button id="save" type="button" class="btn main">Download secret file</button><button id="copy" type="button" class="btn">Copy salt</button></div>
+          <p id="saved" role="status"></p>
+        </div>
+      </section>
+      <section class="info" aria-labelledby="info-title">
+        <h2 id="info-title">On-chain</h2>
+        <dl id="info"></dl>
+      </section>
+      </div>
     </div>
-  </section>
+  </div>
 
-  <footer>
-    <p>Unaudited, Devnet only. <span id="proof"></span></p>
-    <p><a href="https://github.com/webski101/yufti">Source and tests</a></p>
-  </footer>
+  <section id="how" aria-labelledby="how-title">
+    <h2 id="how-title">The seal is a Solana address</h2>
+    <p class="lead">Qora has no hash function, so Yufti uses the one thing it can derive: a program address. Change any input and you get a different address, so nobody can edit a bid or open someone else's.</p>
+    <div class="recipe" id="recipe"></div>
+    <ol class="steps">
+      <li><h3>Seal</h3><p>Everyone locks the same deposit and posts only an address. Neither one shows the bid.</p></li>
+      <li><h3>Open</h3><p>Bidders publish the amount and salt. The program derives the address again and it has to match.</p></li>
+      <li><h3>Settle</h3><p>Anyone can trigger it. The winner pays the second-highest bid and gets the rest of the deposit back.</p></li>
+    </ol>
+  </section>
 </main>
+<footer>
+  <p>Unaudited and on Devnet only. Do not use it with real funds.</p>
+  <p><a href="https://github.com/webski101/yufti">Source, tests and proofs</a> <a href="../evidence/devnet.json">Raw evidence</a></p>
+</footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>
