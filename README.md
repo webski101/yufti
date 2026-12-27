@@ -215,7 +215,7 @@ npm run mutants      # about a minute on 4 cores
 npm run web          # reveal page on http://127.0.0.1:8080/web/
 ```
 
-The binary embeds the path of the cargo home. To reproduce the deployed hash exactly, build with `CARGO_HOME=/root/.cargo`, as [CI](.github/workflows/ci.yml) does.
+To reproduce the deployed hash exactly, build with `npm run build` and `CARGO_HOME=/root/.cargo`, as [CI](.github/workflows/ci.yml) does. The binary embeds the path of the cargo home, and [program.Cargo.lock](program.Cargo.lock) pins the Rust dependencies, because Qora otherwise picks up the newest compatible ones on a clean build.
 
 To run your own Devnet auctions, install the Solana CLI and use `npm run devnet -- keys`, then `deploy`, then `run`. It creates throwaway keys in `.keys/`, refuses any RPC whose genesis hash is not Devnet, and never touches your own wallet.
 
