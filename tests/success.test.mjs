@@ -39,8 +39,8 @@ test('normal auction: highest bidder wins and pays the second price', () => {
   assert.equal(w.lamports(w.seller), START - auctionRent + mid.amount);
   assert(!w.exists(a.vault) && !w.exists(high.opened));
 
-  w.ok(a.openedIx('refund_loser', low));
-  w.ok(a.openedIx('refund_loser', mid));
+  w.ok(a.refundIx(low));
+  w.ok(a.refundIx(mid));
   assert.equal(w.lamports(low.bidder), START);
   assert.equal(w.lamports(mid.bidder), START);
   assert.equal(w.lamports(a.address), auctionRent);
@@ -51,7 +51,7 @@ test('losers can be refunded before anyone settles', () => {
   const w = new World();
   const a = w.auction();
   const [win, lose] = a.run(SOL, SOL / 2n);
-  w.ok(a.openedIx('refund_loser', lose));
+  w.ok(a.refundIx(lose));
   assert.equal(w.lamports(lose.bidder), START);
   w.ok(a.settleIx(win, w.tokenAccount(win.bidder)));
   assert.equal(w.lamports(win.bidder), START - SOL / 2n);
@@ -68,7 +68,7 @@ test('tie: the first reveal wins and pays the tied amount', () => {
   assert.equal(a.state().second, SOL);
   a.toSettle();
   w.ok(a.settleIx(first, w.tokenAccount(first.bidder)));
-  w.ok(a.openedIx('refund_loser', second));
+  w.ok(a.refundIx(second));
   assert.equal(w.lamports(first.bidder), START - SOL);
   assert.equal(w.lamports(second.bidder), START);
 });
@@ -95,7 +95,7 @@ test('a below-reserve bid loses and never moves the price', () => {
   const a = w.auction();
   const [under, win] = a.run(SOL / 2n - 1n, SOL);
   assert.deepEqual([a.state().second, a.state().opened_count], [0n, 2n]);
-  w.ok(a.openedIx('refund_loser', under));
+  w.ok(a.refundIx(under));
   w.ok(a.settleIx(win, w.tokenAccount(win.bidder)));
   assert.equal(w.lamports(under.bidder), START);
   assert.equal(w.lamports(win.bidder), START - SOL / 2n);
@@ -107,7 +107,7 @@ test('only below-reserve bids: the seller reclaims, the bidder is refunded', () 
   const [under] = a.run(1n);
   const [event] = w.ok(a.reclaimIx(), w.seller);
   assert.deepEqual([event.event, event.tokens], ['AuctionReclaimed', 1000n]);
-  w.ok(a.openedIx('refund_loser', under));
+  w.ok(a.refundIx(under));
   assert.equal(w.lamports(under.bidder), START);
   assert.equal(w.tokens(w.sellerTokens), 1_000_000n);
   assert.equal(w.lamports(w.seller), START - w.rent(SPACE.auction));
@@ -160,18 +160,66 @@ test('frozen vault: settle fails, expire refunds the leader, seller reclaims aft
   w.ok(spl.freeze(a.vault, w.mint, w.payer));
   w.rejects(17, a.settleIx(win, prize)); // SPL Token: account frozen
   a.toExpiry();
-  const [event] = w.ok(a.openedIx('expire', win));
-  assert.equal(event.event, 'AuctionExpired');
+  const [event] = w.ok(a.expireIx());
+  assert.deepEqual([event.event, event.leader], ['AuctionExpired', win.bidder.publicKey.toBase58()]);
+  w.ok(a.refundIx(win));
   assert.equal(w.lamports(win.bidder), START); // the full deposit, no price paid
   assert.equal(a.state().status, 'Expired');
   w.rejects(17, a.reclaimIx(), w.seller);
   w.ok(spl.thaw(a.vault, w.mint, w.payer));
   w.ok(a.reclaimIx(), w.seller);
-  w.ok(a.openedIx('refund_loser', lose));
+  w.ok(a.refundIx(lose));
   assert.equal(w.lamports(lose.bidder), START);
   assert.equal(w.tokens(w.sellerTokens), 1_000_000n);
   assert.equal(w.lamports(w.seller), START - w.rent(SPACE.auction));
   assert.equal(a.state().status, 'Reclaimed');
+});
+
+test('after expire the leader is refunded even if the seller reclaims first', () => {
+  const w = new World();
+  const a = w.auction();
+  const [win, lose] = a.run(SOL, SOL / 2n);
+  a.toExpiry();
+  w.ok(a.expireIx());
+  w.ok(a.reclaimIx(), w.seller);
+  w.ok(a.refundIx(win));
+  w.ok(a.refundIx(lose));
+  assert.equal(w.lamports(win.bidder), START);
+  assert.equal(w.lamports(lose.bidder), START);
+  assert.equal(w.lamports(a.address), w.rent(SPACE.auction));
+});
+
+test('a leader wallet turned into a program cannot trap the seller\'s tokens', () => {
+  const w = new World();
+  const a = w.auction();
+  const [win, lose] = a.run(SOL, SOL / 2n);
+  const prize = w.tokenAccount(win.bidder);
+  w.turnIntoProgram(win.bidder);
+  w.rejects('InvalidAccountData', a.settleIx(win, prize));
+  a.toExpiry();
+  w.ok(a.expireIx());
+  w.ok(a.reclaimIx(), w.seller);
+  w.ok(a.refundIx(lose));
+  assert.equal(w.tokens(w.sellerTokens), 1_000_000n);
+  assert.equal(w.lamports(w.seller), START - w.rent(SPACE.auction));
+  assert.equal(w.lamports(lose.bidder), START);
+  // The attack costs the attacker the whole deposit.
+  w.rejects('InvalidAccountData', a.refundIx(win));
+  assert.equal(w.lamports(win.opened), w.rent(SPACE.opened) + 2n * SOL);
+});
+
+test('a seller wallet turned into a program cannot trap the bidders\' deposits', () => {
+  const w = new World();
+  const a = w.auction();
+  const [win, lose] = a.run(SOL, SOL / 2n);
+  w.turnIntoProgram(w.seller);
+  w.rejects('InvalidAccountData', a.settleIx(win, w.tokenAccount(win.bidder)));
+  w.ok(a.refundIx(lose));
+  a.toExpiry();
+  w.ok(a.expireIx());
+  w.ok(a.refundIx(win));
+  assert.equal(w.lamports(win.bidder), START);
+  assert.equal(w.lamports(lose.bidder), START);
 });
 
 test('settle still works after grace_end while nobody has expired the auction', () => {
@@ -210,7 +258,7 @@ test('prefunding the commitment or envelope address cannot block a bid', () => {
   a.reveal(small, large);
   a.toSettle();
   w.ok(a.settleIx(small, w.tokenAccount(small.bidder)));
-  w.ok(a.openedIx('refund_loser', large));
+  w.ok(a.refundIx(large));
   // The donations end up with the bidders. Nobody loses a lamport.
   assert.equal(w.lamports(small.bidder), START - 9n * SOL / 10n + 2n * dust);
   assert.equal(w.lamports(large.bidder), START + gift);
@@ -227,9 +275,10 @@ test('phase edges: the last slot of each phase is still inside it', () => {
   a.reveal(b);
   w.rejects(1032, a.settleIx(b, w.tokenAccount(b.bidder)));
   w.warp(a.graceEnd);
-  w.rejects(1033, a.openedIx('expire', b));
+  w.rejects(1033, a.expireIx());
   w.warp(a.graceEnd + 1n);
-  w.ok(a.openedIx('expire', b));
+  w.ok(a.expireIx());
+  w.ok(a.refundIx(b));
   assert.equal(w.lamports(b.bidder), START);
 });
 

@@ -46,7 +46,7 @@ program Yufti {
         grace_end: u64,
         highest: u64,
         second: u64,
-        // Equal to seller while no valid bid exists. The seller cannot bid.
+        // Equal to seller when there is no leader. The seller cannot bid.
         leader: Address,
         sealed_count: u64,
         opened_count: u64,
@@ -288,21 +288,22 @@ program Yufti {
         accounts::close(envelope, bidder);
     }
 
-    // Safety exit when settlement is impossible, such as a frozen vault.
+    // Safety exit when settlement is impossible, such as a frozen vault. It pays
+    // nobody, so no wallet can block it: a leader who turns their own address into
+    // a program can no longer receive lamports, but cannot trap the seller's tokens.
+    // Clearing the leader makes that bid refundable through refund_loser, even if
+    // the seller reclaims first.
     instruction expire(
-        bidder: Mut<Recipient>,
         auction: Mut<PDA<Auction>>[seeds: ["auction", seller, auction_id]],
-        opened: Mut<Account<Opened>>[has_one: auction, has_one: bidder],
         seller: Address,
         auction_id: u64
     ) {
         require(auction.status == Status::Open, YuftiError::NotOpen);
         require(clock::slot() > auction.grace_end, YuftiError::GraceRunning);
         require(auction.leader != auction.seller, YuftiError::NoLeader);
-        require(bidder.key == auction.leader, YuftiError::NotLeader);
+        emit AuctionExpired { auction: auction.key, leader: auction.leader };
         auction.status = Status::Expired;
-        emit AuctionExpired { auction: auction.key, leader: bidder.key };
-        accounts::close(opened, bidder);
+        auction.leader = auction.seller;
     }
 
     instruction reclaim(

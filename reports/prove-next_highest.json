@@ -2,7 +2,7 @@
   "backendAndRuntimeVerified": false,
   "compiledBytecodeVerified": false,
   "compilerVersion": "0.1.0",
-  "elapsedMs": 42,
+  "elapsedMs": 1245,
   "functionsInModule": 12,
   "functionsSelected": 1,
   "limits": {
@@ -25,7 +25,7 @@
             "column": 17,
             "file": "/home/user/yufti/main.qora",
             "line": 75,
-            "offset": 2644,
+            "offset": 2642,
             "sourceLine": "        ensures result >= highest"
           },
           "message": "No counterexample under the declared requires clauses and checked execution semantics.",
@@ -38,7 +38,7 @@
             "column": 17,
             "file": "/home/user/yufti/main.qora",
             "line": 76,
-            "offset": 2678,
+            "offset": 2676,
             "sourceLine": "        ensures result >= amount"
           },
           "message": "No counterexample under the declared requires clauses and checked execution semantics.",
@@ -51,7 +51,7 @@
             "column": 17,
             "file": "/home/user/yufti/main.qora",
             "line": 77,
-            "offset": 2711,
+            "offset": 2709,
             "sourceLine": "        ensures result == highest || result == amount"
           },
           "message": "No counterexample under the declared requires clauses and checked execution semantics.",
@@ -64,7 +64,7 @@
             "column": 17,
             "file": "/home/user/yufti/main.qora",
             "line": 75,
-            "offset": 2644,
+            "offset": 2642,
             "sourceLine": "        ensures result >= highest"
           },
           "message": "No counterexample under the declared requires clauses and checked execution semantics.",
@@ -77,7 +77,7 @@
             "column": 17,
             "file": "/home/user/yufti/main.qora",
             "line": 76,
-            "offset": 2678,
+            "offset": 2676,
             "sourceLine": "        ensures result >= amount"
           },
           "message": "No counterexample under the declared requires clauses and checked execution semantics.",
@@ -90,7 +90,7 @@
             "column": 17,
             "file": "/home/user/yufti/main.qora",
             "line": 77,
-            "offset": 2711,
+            "offset": 2709,
             "sourceLine": "        ensures result == highest || result == amount"
           },
           "message": "No counterexample under the declared requires clauses and checked execution semantics.",
@@ -112,7 +112,7 @@
   "sources": [
     {
       "path": "/home/user/yufti/main.qora",
-      "sha256": "cd4f8c07611f79d7971be65b0720149fd9cec6e82be44bbfe02ad45d43a27a85"
+      "sha256": "b348fe1fb5cfe1b26b46f1e48a8408416109b7cfb8f9887b3fcec2ce5176c5ca"
     },
     {
       "path": "qora.token",
@@ -132,7 +132,7 @@
     }
   ],
   "status": "PASSED_SUBSET",
-  "timestampUnixMs": 1798375768127,
+  "timestampUnixMs": 1798379502378,
   "unselectedFunctions": [
     "next_second",
     "clearing_price",

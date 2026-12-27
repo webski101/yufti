@@ -140,8 +140,7 @@ test('cross-auction replay: an opened bid cannot be cashed in elsewhere', () => 
   const w = new World();
   const a = w.auction(), other = w.auction();
   const [win, lose] = a.run(SOL, SOL / 2n);
-  w.rejects(E.Constraint, other.openedIx('refund_loser', lose));
-  w.rejects(E.Constraint, other.openedIx('expire', win));
+  w.rejects(E.Constraint, other.refundIx(lose));
   w.rejects(E.Constraint, other.settleIx(win, w.tokenAccount(win.bidder)));
 });
 
@@ -184,7 +183,7 @@ test('settle: twice', () => {
   w.rejects('IncorrectProgramId', a.settleIx(win, prize)); // the winning bid account is gone
   w.rejects(E.NotOpen, a.settleIx(lose, w.tokenAccount(lose.bidder))); // a live bid hits the status check
   a.toExpiry();
-  w.rejects(E.NotOpen, a.openedIx('expire', lose));
+  w.rejects(E.NotOpen, a.expireIx());
 });
 
 test('settle and reclaim: an empty decoy vault owned by the auction PDA', () => {
@@ -206,12 +205,12 @@ test('refund: early, to the leader, or to someone else', () => {
   a.commit(win, lose);
   a.toReveal();
   a.reveal(win, lose);
-  w.rejects(E.AuctionRunning, a.openedIx('refund_loser', lose));
+  w.rejects(E.AuctionRunning, a.refundIx(lose));
   a.toSettle();
-  w.rejects(E.LeaderNotRefundable, a.openedIx('refund_loser', win));
-  w.rejects(E.Constraint, a.openedIx('refund_loser', lose, { accounts: { bidder: eve } }));
-  w.ok(a.openedIx('refund_loser', lose));
-  w.rejects('IncorrectProgramId', a.openedIx('refund_loser', lose));
+  w.rejects(E.LeaderNotRefundable, a.refundIx(win));
+  w.rejects(E.Constraint, a.refundIx(lose, { accounts: { bidder: eve } }));
+  w.ok(a.refundIx(lose));
+  w.rejects('IncorrectProgramId', a.refundIx(lose));
 });
 
 test('refund: an envelope is not an opened bid', () => {
@@ -219,7 +218,7 @@ test('refund: an envelope is not an opened bid', () => {
   const a = w.auction();
   const ghost = a.commit(a.bid(SOL));
   a.toSettle();
-  w.rejects('InvalidAccountData', a.openedIx('refund_loser', ghost, { accounts: { opened: ghost.envelope } }));
+  w.rejects('InvalidAccountData', a.refundIx(ghost, { accounts: { opened: ghost.envelope } }));
 });
 
 test('forfeit: early, after a reveal, twice, or paying someone else', () => {
@@ -240,22 +239,22 @@ test('forfeit: early, after a reveal, twice, or paying someone else', () => {
 
 // ---- expire and reclaim ----
 
-test('expire: early, without a leader, or paying a loser', () => {
+test('expire: early, without a leader, twice, or on a fake auction', () => {
   const w = new World();
   const a = w.auction(), empty = w.auction();
-  const win = a.bid(SOL), lose = a.bid(SOL / 2n), under = empty.bid(1n);
-  a.commit(win, lose);
+  const win = a.bid(SOL), under = empty.bid(1n);
+  a.commit(win);
   empty.commit(under);
   a.toReveal();
-  a.reveal(win, lose);
+  a.reveal(win);
   empty.reveal(under);
   a.toSettle();
-  w.rejects(E.GraceRunning, a.openedIx('expire', win));
+  w.rejects(E.GraceRunning, a.expireIx());
   a.toExpiry();
-  w.rejects(E.NotLeader, a.openedIx('expire', lose));
-  w.rejects(E.Constraint, a.openedIx('expire', win, { accounts: { bidder: lose.bidder } }));
-  w.rejects(E.NoLeader, empty.openedIx('expire', under));
-  w.ok(a.openedIx('expire', win));
+  w.rejects(E.NoLeader, empty.expireIx());
+  w.rejects('InvalidSeeds', a.expireIx({ accounts: { auction: empty.address } }));
+  w.ok(a.expireIx());
+  w.rejects(E.NotOpen, a.expireIx());
 });
 
 test('settle and expire are impossible after expire', () => {
@@ -263,10 +262,9 @@ test('settle and expire are impossible after expire', () => {
   const a = w.auction();
   const [win, lose] = a.run(SOL, SOL / 2n);
   a.toExpiry();
-  w.ok(a.openedIx('expire', win));
-  w.rejects('IncorrectProgramId', a.settleIx(win, w.tokenAccount(win.bidder)));
-  w.rejects(E.NotOpen, a.settleIx(lose, w.tokenAccount(lose.bidder)));
-  w.rejects(E.NotOpen, a.openedIx('expire', lose));
+  w.ok(a.expireIx());
+  for (const b of [win, lose]) w.rejects(E.NotOpen, a.settleIx(b, w.tokenAccount(b.bidder)));
+  w.rejects(E.NotOpen, a.expireIx());
 });
 
 test('reclaim: early, with a winner, after settle, twice, or by a stranger', () => {
@@ -299,21 +297,7 @@ test('reclaim after expire works once', () => {
   const a = w.auction();
   const [win] = a.run(SOL);
   a.toExpiry();
-  w.ok(a.openedIx('expire', win));
+  w.ok(a.expireIx());
   w.ok(a.reclaimIx(), w.seller);
   w.rejects(E.NotOpen, a.reclaimIx(), w.seller);
-});
-
-// ---- Documented limitation, kept as a test so the README stays honest. ----
-
-test('known limitation: a leader wallet turned into a program blocks settle and expire', () => {
-  const w = new World();
-  const a = w.auction();
-  const [win] = a.run(SOL);
-  const prize = w.tokenAccount(win.bidder);
-  w.turnIntoProgram(win.bidder);
-  w.rejects('InvalidAccountData', a.settleIx(win, prize));
-  a.toExpiry();
-  w.rejects('InvalidAccountData', a.openedIx('expire', win));
-  assert.equal(w.lamports(win.opened), w.rent(SPACE.opened) + 2n * SOL); // it costs them the whole deposit
 });

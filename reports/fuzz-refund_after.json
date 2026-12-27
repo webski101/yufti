@@ -2,7 +2,7 @@
   "backendAndRuntimeVerified": false,
   "compiledBytecodeVerified": false,
   "compilerVersion": "0.1.0",
-  "elapsedMs": 12,
+  "elapsedMs": 5,
   "functionsInModule": 12,
   "functionsSelected": 1,
   "limits": {
@@ -30,7 +30,7 @@
   "sources": [
     {
       "path": "/home/user/yufti/main.qora",
-      "sha256": "cd4f8c07611f79d7971be65b0720149fd9cec6e82be44bbfe02ad45d43a27a85"
+      "sha256": "b348fe1fb5cfe1b26b46f1e48a8408416109b7cfb8f9887b3fcec2ce5176c5ca"
     },
     {
       "path": "qora.token",
@@ -50,7 +50,7 @@
     }
   ],
   "status": "PASSED_SUBSET",
-  "timestampUnixMs": 1798375768156,
+  "timestampUnixMs": 1798379502393,
   "unselectedFunctions": [
     "next_highest",
     "next_second",

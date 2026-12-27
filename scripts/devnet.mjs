@@ -86,7 +86,8 @@ async function onChainBinary(programId) {
 
 async function deploy() {
   await guard();
-  const args = ['program', 'deploy', path('build/program.so'), '--program-id', `${KEYS}/program.json`, '--keypair', `${KEYS}/deployer.json`,
+  keypair('buffer'); // a saved buffer key lets an interrupted upload resume
+  const args = ['program', 'deploy', path('build/program.so'), '--program-id', `${KEYS}/program.json`, '--buffer', `${KEYS}/buffer.json`, '--keypair', `${KEYS}/deployer.json`,
     '--url', URL_RPC, '--use-rpc', '--commitment', 'confirmed'];
   const done = spawnSync('solana', args, { stdio: 'inherit' });
   assert.equal(done.status, 0, 'solana program deploy failed');
@@ -210,7 +211,8 @@ async function run() {
       commit: (b, args = {}) => yufti.instruction('commit_bid', { ...ref, commitment: b.opened, ...args }, { bidder: b.bidder }),
       reveal: (b, args = {}) => yufti.instruction('reveal_bid', { ...ref, amount: b.amount, salt: b.salt, ...args }, { bidder: b.bidder }),
       settle: (b, destination) => yufti.instruction('settle', { auction_id }, { seller: who.seller, bidder: b.bidder, destination, mint, vault, opened: b.opened }),
-      opened: (name, b) => yufti.instruction(name, ref, { bidder: b.bidder, opened: b.opened }),
+      expire: () => yufti.instruction('expire', ref),
+      refund: b => yufti.instruction('refund_loser', ref, { bidder: b.bidder, opened: b.opened }),
       forfeit: b => yufti.instruction('forfeit', ref, { bidder: b.bidder }),
       reclaim: () => yufti.instruction('reclaim', { auction_id }, { seller: who.seller, destination: tokens('seller'), mint, vault }),
     };
@@ -246,15 +248,15 @@ async function run() {
   await Promise.all([
     rejected('full', 'Ada claims the prize as a loser', E.NotLeader, one.settle(ada, tokens('ada'))),
     rejected('full', "The prize is sent to Ada's token account", E.WrongOwner, one.settle(bola, tokens('ada'))),
-    rejected('full', 'The leader asks for a loser refund', E.LeaderNotRefundable, one.opened('refund_loser', bola)),
-    rejected('full', 'Expire before the grace period ends', E.GraceRunning, one.opened('expire', bola)),
+    rejected('full', 'The leader asks for a loser refund', E.LeaderNotRefundable, one.refund(bola)),
+    rejected('full', 'Expire before the grace period ends', E.GraceRunning, one.expire()),
     rejected('full', 'Seller reclaims despite a winner', E.HasLeader, one.reclaim(), who.seller),
   ]);
   await ok('full', 'Settled by a third party', one.settle(bola, tokens('bola')));
   await Promise.all([
     rejected('full', 'Settle again with a losing bid', E.NotOpen, one.settle(ada, tokens('ada'))),
-    ok('full', 'ada gets the deposit back', one.opened('refund_loser', ada)),
-    ok('full', 'chidi gets the deposit back', one.opened('refund_loser', chidi)),
+    ok('full', 'ada gets the deposit back', one.refund(ada)),
+    ok('full', 'chidi gets the deposit back', one.refund(chidi)),
     ok('full', 'dayo forfeits the bond', one.forfeit(dayo)),
   ]);
   assert.equal(await balance(who.ada.publicKey), start);
@@ -279,7 +281,7 @@ async function run() {
   await rejected('noWinner', 'Dayo reveals too late', E.RevealClosed, two.reveal(ghost), who.dayo);
   await Promise.all([
     ok('noWinner', 'Seller reclaims the tokens', two.reclaim(), who.seller),
-    ok('noWinner', 'ada gets the deposit back', two.opened('refund_loser', under)),
+    ok('noWinner', 'ada gets the deposit back', two.refund(under)),
     ok('noWinner', 'dayo forfeits the bond', two.forfeit(ghost)),
   ]);
   await rejected('noWinner', 'Seller reclaims twice', E.NotOpen, two.reclaim(), who.seller);

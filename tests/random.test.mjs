@@ -54,7 +54,7 @@ test(`40 random auctions match the reference model (seed ${seed})`, () => {
       assert.equal(w.tokens(w.sellerTokens), 1_000_000n);
       seen.reclaimed++;
     }
-    for (const b of revealed.filter(b => b.index !== expected?.index)) w.ok(a.openedIx('refund_loser', b));
+    for (const b of revealed.filter(b => b.index !== expected?.index)) w.ok(a.refundIx(b));
 
     // Every lamport is accounted for, per wallet and in total.
     const ghosts = BigInt(bids.filter(b => b.ghost).length);

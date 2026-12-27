@@ -2,7 +2,7 @@
   "scope": "Pure functions only. Instructions, accounts, CPI and bytecode are not proved.",
   "source": {
     "file": "main.qora",
-    "sha256": "cd4f8c07611f79d7971be65b0720149fd9cec6e82be44bbfe02ad45d43a27a85"
+    "sha256": "b348fe1fb5cfe1b26b46f1e48a8408416109b7cfb8f9887b3fcec2ce5176c5ca"
   },
   "functions": {
     "next_highest": {

@@ -1,6 +1,6 @@
 {
-  "killed": 21,
-  "total": 21,
+  "killed": 24,
+  "total": 24,
   "results": [
     {
       "mutant": "skip the seal check",
@@ -89,6 +89,21 @@
     },
     {
       "mutant": "expire during the last grace slot",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "expire strands the leader deposit",
+      "killed": true,
+      "failingTests": 4
+    },
+    {
+      "mutant": "expire after settle",
+      "killed": true,
+      "failingTests": 3
+    },
+    {
+      "mutant": "expire without a leader",
       "killed": true,
       "failingTests": 1
     },

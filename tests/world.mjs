@@ -162,9 +162,9 @@ export class AuctionUnderTest {
     return this.w.yufti.instruction('settle', { auction_id: this.id, ...over.args },
       { seller: this.seller, bidder: b.bidder, destination, mint: this.w.mint, vault: this.vault, opened: b.opened, ...over.accounts });
   }
-  /** refund_loser, expire: same accounts. */
-  openedIx(name, b, over = {}) {
-    return this.w.yufti.instruction(name, { ...this.ref(), ...over.args }, { bidder: b.bidder, opened: b.opened, ...over.accounts });
+  expireIx(over = {}) { return this.w.yufti.instruction('expire', { ...this.ref(), ...over.args }, over.accounts); }
+  refundIx(b, over = {}) {
+    return this.w.yufti.instruction('refund_loser', { ...this.ref(), ...over.args }, { bidder: b.bidder, opened: b.opened, ...over.accounts });
   }
   forfeitIx(b, over = {}) {
     return this.w.yufti.instruction('forfeit', { ...this.ref(), ...over.args }, { bidder: b.bidder, ...over.accounts });
