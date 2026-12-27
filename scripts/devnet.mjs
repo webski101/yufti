@@ -233,13 +233,13 @@ async function run() {
   await Promise.all([
     rejected('full', 'Ada raises her bid after sealing it', E.SealBroken, one.reveal(ada, { amount: milli(19) }), who.ada),
     rejected('full', 'Ada reveals with the wrong salt', E.SealBroken, one.reveal(ada, { salt: new Uint8Array(32).fill(7) }), who.ada),
-    rejected('full', 'Settle while bids are still being revealed', E.AuctionRunning, one.settle(bola, tokens('bola'))),
   ]);
   await ok('full', 'ada opens her envelope', one.reveal(ada), who.ada);
   await ok('full', 'bola opens the envelope', one.reveal(bola), who.bola);
   await Promise.all([
     ok('full', 'chidi opens the envelope', one.reveal(chidi), who.chidi),
     rejected('full', "dayo replays Bola's now public amount and salt", E.SealBroken, one.reveal(dayo), who.dayo),
+    rejected('full', 'Settle while bids are still being revealed', E.AuctionRunning, one.settle(bola, tokens('bola'))),
     rejected('full', 'Bola reveals the same envelope twice', 'IncorrectProgramId', one.reveal(bola), who.bola),
   ]);
   await reach(one.state.reveal_end, 'the end of the reveal phase');
@@ -269,7 +269,7 @@ async function run() {
   one.record.outcome = { status: 'Settled', winner: 'bola', highest: String(closed.highest), price: String(chidi.amount), tokens: '1000', bondsLocked: String(params.bond) };
 
   // Auction 2: one bid under the reserve and one bidder who never comes back.
-  const two = await open('noWinner', 'Auction 2: no valid bid, so the seller takes the tokens back', 2n, { commit_slots: 60n, reveal_slots: 60n, grace_slots: 60n });
+  const two = await open('noWinner', 'Auction 2: no valid bid, so the seller takes the tokens back', 2n, { commit_slots: 120n, reveal_slots: 120n, grace_slots: 60n });
   const under = two.seal('ada', milli(6)), ghost = two.seal('dayo', milli(16));
   await Promise.all([under, ghost].map(b => ok('noWinner', `${b.name} seals a bid`, two.commit(b), b.bidder)));
   await reach(two.state.commit_end, 'the reveal phase');
