@@ -2,7 +2,7 @@
   "backendAndRuntimeVerified": false,
   "compiledBytecodeVerified": false,
   "compilerVersion": "0.1.0",
-  "elapsedMs": 2,
+  "elapsedMs": 1,
   "functionsInModule": 12,
   "functionsSelected": 1,
   "limits": {
@@ -50,7 +50,7 @@
     }
   ],
   "status": "PASSED_SUBSET",
-  "timestampUnixMs": 1798379502384,
+  "timestampUnixMs": 1798379945131,
   "unselectedFunctions": [
     "next_second",
     "clearing_price",

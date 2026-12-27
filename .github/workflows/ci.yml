@@ -1,0 +1,62 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    # The SBF binary embeds the cargo home path. Building as root in a container
+    # with this CARGO_HOME reproduces the deployed bytes.
+    container: rust:1.100.1-bookworm
+    timeout-minutes: 40
+    env:
+      CARGO_HOME: /root/.cargo
+      QORA_COMMIT: dfff1f8990c43aa5e6f7bba6b267710089791b9f
+      PLATFORM_TOOLS: v1.57
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /root/.cargo/registry
+            /root/.cargo/bin
+            /opt/platform-tools
+          key: toolchain-${{ env.QORA_COMMIT }}-${{ env.PLATFORM_TOOLS }}-1
+      - name: Install Z3
+        run: |
+          apt-get update -qq && apt-get install -y -qq python3-pip bzip2
+          pip install -q --break-system-packages z3-solver==5.5.0.0
+          z3 --version
+      - name: Install Qora and platform-tools
+        run: |
+          echo "/root/.cargo/bin" >> "$GITHUB_PATH"
+          export PATH="/root/.cargo/bin:$PATH"
+          if ! command -v qora; then
+            git clone -q https://github.com/Qorasdk/Qora /tmp/qora
+            git -C /tmp/qora checkout -q "$QORA_COMMIT"
+            (cd /tmp/qora && cargo install --path crates/qora-cli --locked)
+          fi
+          if [ ! -d /opt/platform-tools/rust ]; then
+            mkdir -p /opt/platform-tools
+            curl -sSfL "https://github.com/anza-xyz/platform-tools/releases/download/$PLATFORM_TOOLS/platform-tools-linux-x86_64.tar.bz2" | tar xj -C /opt/platform-tools
+          fi
+          rustup toolchain link solana /opt/platform-tools/rust
+          qora version
+      - run: npm ci
+      - name: Prove the pricing functions
+        run: npm run prove
+      - name: Check, build and run the VM tests
+        run: npm test
+      - name: Compare the build with the deployed binary
+        run: |
+          built=$(sha256sum build/program.so | cut -d' ' -f1)
+          deployed=$(node -p "require('./evidence/devnet.json').buildSha256")
+          echo "built    $built"; echo "deployed $deployed"
+          test "$built" = "$deployed"

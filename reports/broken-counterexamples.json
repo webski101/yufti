@@ -2,7 +2,7 @@
   "backendAndRuntimeVerified": false,
   "compiledBytecodeVerified": false,
   "compilerVersion": "0.1.0",
-  "elapsedMs": 165,
+  "elapsedMs": 171,
   "functionsInModule": 2,
   "functionsSelected": 2,
   "limits": {
@@ -81,7 +81,7 @@
     }
   ],
   "status": "INCOMPLETE_OR_FAILED",
-  "timestampUnixMs": 1798379502576,
+  "timestampUnixMs": 1798379945332,
   "unselectedFunctions": [],
   "wholeProgramVerified": false
 }
