@@ -48,7 +48,7 @@ function replay(data) {
       envelope.className = 'envelope';
       note.replaceChildren('Sealed. ', link('Commit', 'tx', commit.signature));
     }
-    $('status').textContent = 'Four sealed bids. Until the reveal phase, the chain holds only their commitments.';
+    $('status').textContent = 'Four sealed bids. Until they are opened, the chain shows four commitments and four equal deposits.';
     $('next').textContent = 'Open the first envelope';
     $('next').hidden = false;
     $('reset').hidden = $('result').hidden = true;

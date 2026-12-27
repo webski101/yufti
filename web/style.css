@@ -59,6 +59,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .sum tr + tr > * { border-top: 1px solid var(--line); }
 .sum .key > * { font-weight: 700; }
 
+#saved { margin-top: .75rem; }
 #rejections { list-style: none; margin: 1rem 0 0; padding: 0; }
 #rejections li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: .625rem 0; border-top: 1px solid var(--line); }
 #rejections code { color: var(--soft); }
