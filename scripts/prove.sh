@@ -15,7 +15,7 @@ for f in next_highest next_second clearing_price refund_after; do one "$f" & pid
 for p in "${pids[@]}"; do wait "$p"; done
 
 # The broken fixture must fail. If Z3 accepts it, the proofs above mean nothing.
-if qora prove proofs/broken.qora --json --out reports/broken-counterexamples.json > /dev/null; then
+if qora prove proofs/broken.qora --json --out reports/broken-counterexamples.json > /dev/null 2>&1; then
   echo "error: Z3 accepted proofs/broken.qora" >&2; exit 1
 fi
 node scripts/report.mjs
