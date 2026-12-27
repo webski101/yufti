@@ -1,0 +1,330 @@
+// Yufti: sealed-bid, second-price SPL token auction.
+//
+// Qora has no hash builtin, so the seal is an address. A bidder commits to the
+// PDA of ["bid", auction, bidder, amount, salt]. Revealing creates an account
+// with exactly those seeds, which makes Qora re-derive the address on-chain.
+program Yufti {
+    import "qora.token";
+    import "qora.accounts";
+    import "qora.system";
+    import "qora.clock";
+
+    const MAX_PHASE_SLOTS: u64 = 1_512_000;
+
+    // Declared before every other enum, so codes start at 1024.
+    error YuftiError {
+        InvalidAmount,
+        InvalidPhase,
+        WrongOwner,
+        SellerCannotBid,
+        CommitClosed,
+        RevealNotOpen,
+        RevealClosed,
+        SealBroken,
+        AuctionRunning,
+        GraceRunning,
+        NotOpen,
+        NotLeader,
+        LeaderNotRefundable,
+        NoLeader,
+        HasLeader
+    }
+
+    enum Status { Open, Settled, Expired, Reclaimed }
+
+    account Auction {
+        seller: Address,
+        mint: Address,
+        vault: Address,
+        auction_id: u64,
+        item_amount: u64,
+        reserve: u64,
+        deposit: u64,
+        bond: u64,
+        commit_end: u64,
+        reveal_end: u64,
+        grace_end: u64,
+        highest: u64,
+        second: u64,
+        // Equal to seller while no valid bid exists. The seller cannot bid.
+        leader: Address,
+        sealed_count: u64,
+        opened_count: u64,
+        status: Status,
+        decimals: u8
+    }
+
+    // A sealed bid. Holds the deposit.
+    account Envelope { auction: Address, bidder: Address, commitment: Address }
+
+    // A revealed bid. Holds the deposit.
+    account Opened { auction: Address, bidder: Address, amount: u64 }
+
+    event AuctionCreated { auction: Address, seller: Address, mint: Address, item_amount: u64, reserve: u64, deposit: u64, bond: u64, commit_end: u64, reveal_end: u64, grace_end: u64 }
+    event BidSealed { auction: Address, bidder: Address, commitment: Address }
+    event BidOpened { auction: Address, bidder: Address, amount: u64, leader: Address, highest: u64, second: u64 }
+    event AuctionSettled { auction: Address, winner: Address, highest: u64, price: u64, refund: u64, tokens: u64 }
+    event BidRefunded { auction: Address, bidder: Address, deposit: u64 }
+    event BondForfeited { auction: Address, bidder: Address, bond: u64 }
+    event AuctionExpired { auction: Address, leader: Address }
+    event AuctionReclaimed { auction: Address, seller: Address, tokens: u64 }
+
+    // ---- Pricing. Pure functions, checked by `qora prove --function NAME`. ----
+
+    function next_highest(highest: u64, amount: u64) -> u64
+        ensures result >= highest
+        ensures result >= amount
+        ensures result == highest || result == amount
+    {
+        if (amount > highest) {
+            return amount;
+        }
+        return highest;
+    }
+
+    // The first two ensures say: the new second never exceeds the new highest,
+    // where the new highest is next_highest(highest, amount).
+    function next_second(highest: u64, second: u64, amount: u64) -> u64
+        requires second <= highest
+        ensures amount > highest || result <= highest
+        ensures amount <= highest || result <= amount
+        ensures result >= second
+        ensures result == highest || result == second || result == amount
+        ensures amount <= highest || result == highest
+    {
+        if (amount > highest) {
+            return highest;
+        }
+        if (amount > second) {
+            return amount;
+        }
+        return second;
+    }
+
+    function clearing_price(highest: u64, second: u64, reserve: u64) -> u64
+        requires second <= highest
+        requires reserve <= highest
+        ensures reserve <= result
+        ensures second <= result
+        ensures result <= highest
+        ensures result == second || result == reserve
+    {
+        if (second > reserve) {
+            return second;
+        }
+        return reserve;
+    }
+
+    function refund_after(deposit: u64, price: u64) -> u64
+        requires price <= deposit
+        ensures result <= deposit
+        ensures price + result == deposit
+    {
+        return deposit - price;
+    }
+
+    // ---- Instructions ----
+
+    instruction create_auction(
+        seller: Mut<Signer>,
+        source: Mut<Recipient>,
+        mint: Recipient,
+        vault: Mut<Signer>,
+        auction: Init<PDA<Auction>>[payer: seller, seeds: ["auction", seller.key, auction_id]],
+        token: Program[address: token_id],
+        system: SystemProgram,
+        token_id: Address,
+        auction_id: u64,
+        item_amount: u64,
+        reserve: u64,
+        deposit: u64,
+        bond: u64,
+        commit_slots: u64,
+        reveal_slots: u64,
+        grace_slots: u64
+    ) {
+        require(item_amount > 0 && reserve > 0 && bond > 0, YuftiError::InvalidAmount);
+        require(reserve <= deposit && bond <= deposit, YuftiError::InvalidAmount);
+        require(commit_slots > 0 && commit_slots <= MAX_PHASE_SLOTS, YuftiError::InvalidPhase);
+        require(reveal_slots > 0 && reveal_slots <= MAX_PHASE_SLOTS, YuftiError::InvalidPhase);
+        require(grace_slots > 0 && grace_slots <= MAX_PHASE_SLOTS, YuftiError::InvalidPhase);
+        require(token::owner(source, token) == seller.key, YuftiError::WrongOwner);
+        let decimals: u8 = token::decimals(mint, token);
+        let commit_end: u64 = clock::slot() + commit_slots;
+        let reveal_end: u64 = commit_end + reveal_slots;
+        let grace_end: u64 = reveal_end + grace_slots;
+        auction.seller = seller.key;
+        auction.mint = mint.key;
+        auction.vault = vault.key;
+        auction.auction_id = auction_id;
+        auction.item_amount = item_amount;
+        auction.reserve = reserve;
+        auction.deposit = deposit;
+        auction.bond = bond;
+        auction.commit_end = commit_end;
+        auction.reveal_end = reveal_end;
+        auction.grace_end = grace_end;
+        auction.highest = 0;
+        auction.second = 0;
+        auction.leader = seller.key;
+        auction.sealed_count = 0;
+        auction.opened_count = 0;
+        auction.status = Status::Open;
+        auction.decimals = decimals;
+        token::create_account(seller, vault, mint, auction.key, token, system);
+        token::transfer(source, mint, vault, seller, token, item_amount, decimals);
+        emit AuctionCreated { auction: auction.key, seller: seller.key, mint: mint.key, item_amount: item_amount, reserve: reserve, deposit: deposit, bond: bond, commit_end: commit_end, reveal_end: reveal_end, grace_end: grace_end };
+    }
+
+    // The commitment is opaque here. A bad one simply can never be revealed.
+    instruction commit_bid(
+        bidder: Mut<Signer>,
+        auction: Mut<PDA<Auction>>[seeds: ["auction", seller, auction_id]],
+        envelope: Init<PDA<Envelope>>[payer: bidder, seeds: ["envelope", auction.key, bidder.key]],
+        system: SystemProgram,
+        seller: Address,
+        auction_id: u64,
+        commitment: Address
+    ) {
+        require(clock::slot() <= auction.commit_end, YuftiError::CommitClosed);
+        require(bidder.key != seller, YuftiError::SellerCannotBid);
+        envelope.auction = auction.key;
+        envelope.bidder = bidder.key;
+        envelope.commitment = commitment;
+        auction.sealed_count = auction.sealed_count + 1;
+        system::transfer(bidder, envelope, auction.deposit, system);
+        emit BidSealed { auction: auction.key, bidder: bidder.key, commitment: commitment };
+    }
+
+    instruction reveal_bid(
+        bidder: Mut<Signer>,
+        auction: Mut<PDA<Auction>>[seeds: ["auction", seller, auction_id]],
+        envelope: Mut<PDA<Envelope>>[seeds: ["envelope", auction.key, bidder.key], has_one: auction, has_one: bidder],
+        opened: Init<PDA<Opened>>[payer: bidder, seeds: ["bid", auction.key, bidder.key, amount, salt]],
+        system: SystemProgram,
+        seller: Address,
+        auction_id: u64,
+        amount: u64,
+        salt: Bytes<32>
+    ) {
+        let now: u64 = clock::slot();
+        require(now > auction.commit_end, YuftiError::RevealNotOpen);
+        require(now <= auction.reveal_end, YuftiError::RevealClosed);
+        // Qora has already proved opened.key is the PDA of these exact seeds.
+        require(opened.key == envelope.commitment, YuftiError::SealBroken);
+        require(amount > 0 && amount <= auction.deposit, YuftiError::InvalidAmount);
+        opened.auction = auction.key;
+        opened.bidder = bidder.key;
+        opened.amount = amount;
+        auction.opened_count = auction.opened_count + 1;
+        if (amount >= auction.reserve) {
+            let highest: u64 = auction.highest;
+            // Strictly greater: a tie keeps the earlier reveal in front.
+            if (amount > highest) {
+                auction.leader = bidder.key;
+            }
+            auction.second = next_second(highest, auction.second, amount);
+            auction.highest = next_highest(highest, amount);
+        }
+        emit BidOpened { auction: auction.key, bidder: bidder.key, amount: amount, leader: auction.leader, highest: auction.highest, second: auction.second };
+        transfer_lamports(envelope, opened, auction.deposit);
+        accounts::close(envelope, bidder);
+    }
+
+    // Permissionless. No caller account exists, so there is nothing to redirect.
+    instruction settle(
+        seller: Mut<Recipient>,
+        bidder: Mut<Recipient>,
+        destination: Mut<Recipient>,
+        mint: Recipient,
+        vault: Mut<Recipient>,
+        auction: Mut<PDA<Auction>>[seeds: ["auction", seller.key, auction_id], has_one: seller, has_one: mint, has_one: vault],
+        opened: Mut<Account<Opened>>[has_one: auction, has_one: bidder],
+        token: Program[address: token_id],
+        token_id: Address,
+        auction_id: u64
+    ) {
+        require(auction.status == Status::Open, YuftiError::NotOpen);
+        require(clock::slot() > auction.reveal_end, YuftiError::AuctionRunning);
+        require(bidder.key == auction.leader, YuftiError::NotLeader);
+        require(token::owner(destination, token) == bidder.key, YuftiError::WrongOwner);
+        let price: u64 = clearing_price(auction.highest, auction.second, auction.reserve);
+        let refund: u64 = refund_after(auction.deposit, price);
+        // The whole balance, not item_amount: donated tokens must not block close.
+        let tokens: u64 = token::amount(vault, token);
+        auction.status = Status::Settled;
+        token::transfer(vault, mint, destination, auction, token, tokens, auction.decimals);
+        token::close(vault, seller, auction, token);
+        emit AuctionSettled { auction: auction.key, winner: bidder.key, highest: auction.highest, price: price, refund: refund, tokens: tokens };
+        transfer_lamports(opened, seller, price);
+        accounts::close(opened, bidder);
+    }
+
+    instruction refund_loser(
+        bidder: Mut<Recipient>,
+        auction: PDA<Auction>[seeds: ["auction", seller, auction_id]],
+        opened: Mut<Account<Opened>>[has_one: auction, has_one: bidder],
+        seller: Address,
+        auction_id: u64
+    ) {
+        require(clock::slot() > auction.reveal_end, YuftiError::AuctionRunning);
+        require(bidder.key != auction.leader, YuftiError::LeaderNotRefundable);
+        emit BidRefunded { auction: auction.key, bidder: bidder.key, deposit: auction.deposit };
+        accounts::close(opened, bidder);
+    }
+
+    // The bond stays in the auction PDA forever. Paying it to the seller or the
+    // caller would make fake bids free or let anyone collect other people's bonds.
+    instruction forfeit(
+        bidder: Mut<Recipient>,
+        auction: Mut<PDA<Auction>>[seeds: ["auction", seller, auction_id]],
+        envelope: Mut<PDA<Envelope>>[seeds: ["envelope", auction.key, bidder.key], has_one: auction, has_one: bidder],
+        seller: Address,
+        auction_id: u64
+    ) {
+        require(clock::slot() > auction.reveal_end, YuftiError::AuctionRunning);
+        emit BondForfeited { auction: auction.key, bidder: bidder.key, bond: auction.bond };
+        transfer_lamports(envelope, auction, auction.bond);
+        accounts::close(envelope, bidder);
+    }
+
+    // Safety exit when settlement is impossible, such as a frozen vault.
+    instruction expire(
+        bidder: Mut<Recipient>,
+        auction: Mut<PDA<Auction>>[seeds: ["auction", seller, auction_id]],
+        opened: Mut<Account<Opened>>[has_one: auction, has_one: bidder],
+        seller: Address,
+        auction_id: u64
+    ) {
+        require(auction.status == Status::Open, YuftiError::NotOpen);
+        require(clock::slot() > auction.grace_end, YuftiError::GraceRunning);
+        require(auction.leader != auction.seller, YuftiError::NoLeader);
+        require(bidder.key == auction.leader, YuftiError::NotLeader);
+        auction.status = Status::Expired;
+        emit AuctionExpired { auction: auction.key, leader: bidder.key };
+        accounts::close(opened, bidder);
+    }
+
+    instruction reclaim(
+        seller: Mut<Signer>,
+        destination: Mut<Recipient>,
+        mint: Recipient,
+        vault: Mut<Recipient>,
+        auction: Mut<PDA<Auction>>[seeds: ["auction", seller.key, auction_id], has_one: seller, has_one: mint, has_one: vault],
+        token: Program[address: token_id],
+        token_id: Address,
+        auction_id: u64
+    ) {
+        if (auction.status != Status::Expired) {
+            require(auction.status == Status::Open, YuftiError::NotOpen);
+            require(clock::slot() > auction.reveal_end, YuftiError::AuctionRunning);
+            require(auction.leader == seller.key, YuftiError::HasLeader);
+        }
+        require(token::owner(destination, token) == seller.key, YuftiError::WrongOwner);
+        let tokens: u64 = token::amount(vault, token);
+        auction.status = Status::Reclaimed;
+        token::transfer(vault, mint, destination, auction, token, tokens, auction.decimals);
+        token::close(vault, seller, auction, token);
+        emit AuctionReclaimed { auction: auction.key, seller: seller.key, tokens: tokens };
+    }
+}
