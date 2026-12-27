@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yufti: a sealed-bid auction, replayed from Solana Devnet</title>
+<meta name="description" content="Bid in secret. Highest bidder wins, but pays the second-highest price. Replay a real Devnet auction.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect y='5' width='32' height='22' rx='2' fill='%23e9d9b6'/%3E%3Cpath d='M0 6l16 12L32 6' fill='none' stroke='%23a98d56' stroke-width='2'/%3E%3Ccircle cx='16' cy='17' r='5' fill='%23a3262a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="name">Yufti</p>
+    <h1>Bid in secret. Highest bidder wins, but pays the second-highest price.</h1>
+    <p id="intro">Loading the recorded Devnet auction.</p>
+  </header>
+
+  <section id="replay" aria-labelledby="replay-title" hidden>
+    <div class="head">
+      <h2 id="replay-title">The auction</h2>
+      <p id="terms"></p>
+    </div>
+    <p id="status" role="status"></p>
+    <div class="actions">
+      <button id="next" type="button">Open the first envelope</button>
+      <button id="reset" type="button" class="quiet" hidden>Seal them again</button>
+    </div>
+    <ol id="envelopes"></ol>
+    <div id="result" hidden></div>
+  </section>
+
+  <section id="refused" aria-labelledby="refused-title" hidden>
+    <h2 id="refused-title">What the program refused</h2>
+    <p>Each of these was sent to Devnet on purpose and failed on-chain with the error shown.</p>
+    <ul id="rejections"></ul>
+  </section>
+
+  <section id="seal" aria-labelledby="seal-title">
+    <h2 id="seal-title">Seal your own bid</h2>
+    <p>This makes a salt and commitment in your browser. It sends nothing and never asks for a wallet.</p>
+    <form id="form" novalidate>
+      <label for="auction">Auction address</label>
+      <input id="auction" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+      <label for="bidder">Your wallet address</label>
+      <input id="bidder" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Public address only, never a private key" required>
+      <label for="amount">Your bid in SOL</label>
+      <input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.018" required>
+      <p id="error" role="alert"></p>
+      <button type="submit">Create the seal</button>
+    </form>
+    <div id="sealed" hidden>
+      <p class="warning"><strong>Save the salt before you commit.</strong> Without it and the exact amount you cannot open your bid, and you lose the bond. Nobody can recover it for you. Keep it secret until the reveal phase.</p>
+      <dl>
+        <dt>Salt (secret)</dt><dd><code id="out-salt"></code></dd>
+        <dt>Amount (secret)</dt><dd><code id="out-amount"></code></dd>
+        <dt>Commitment (public)</dt><dd><code id="out-commitment"></code></dd>
+      </dl>
+      <div class="actions">
+        <button id="save" type="button">Download the secret file</button>
+        <button id="copy" type="button" class="quiet">Copy the salt</button>
+      </div>
+      <p id="saved" role="status"></p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Unaudited, Devnet only. <span id="proof"></span></p>
+    <p><a href="https://github.com/webski101/yufti">Source and tests</a></p>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

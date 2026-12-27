@@ -73,13 +73,12 @@ function keypair(name) {
 
 const elf = () => readFileSync(path('build/program.so'));
 
-async function onChainBinary(programId) {
+async function onChainBinary(programId, size = elf().length) {
   const program = await account(programId);
   if (!program) return null;
   assert(program.executable && program.owner === LOADER.toBase58(), 'not an upgradeable program');
   const programData = new PublicKey(raw(program).subarray(4, 36));
   const data = raw(await account(programData));
-  const size = elf().length;
   assert(data.subarray(45 + size).every(b => b === 0), 'unexpected bytes after the binary');
   return { programData: programData.toBase58(), deploySlot: Number(data.readBigUInt64LE(4)), sha256: sha256(data.subarray(45, 45 + size)), bytes: size };
 }
@@ -163,6 +162,10 @@ async function run() {
     cluster: LOCAL ? 'local rehearsal' : 'devnet', genesisHash, programId: program.toBase58(), ...chain,
     buildSha256: sha256(elf()), sourceSha256: sha256(readFileSync(path('main.qora'))), startedAt: new Date().toISOString(),
   });
+
+  const history = await rpc('getSignaturesForAddress', [chain.programData, { limit: 1000, commitment: 'confirmed' }]);
+  evidence.deploySignature = history.find(h => h.slot === chain.deploySlot && !h.err)?.signature;
+  assert(evidence.deploySignature, 'deploy transaction not found');
 
   // Fresh wallets per run keep every balance assertion exact.
   const runId = Date.now().toString(36);
@@ -307,9 +310,12 @@ async function run() {
 async function verify() {
   const saved = JSON.parse(readFileSync(EVIDENCE, 'utf8'));
   assert.equal(await guard(), saved.genesisHash);
-  const chain = await onChainBinary(new PublicKey(saved.programId));
+  const chain = await onChainBinary(new PublicKey(saved.programId), saved.bytes);
   assert.equal(chain.sha256, saved.buildSha256);
-  assert.equal(chain.sha256, sha256(elf()), 'build/program.so differs from the deployed binary');
+  const local = existsSync(path('build/program.so')) ? sha256(elf()) : null;
+  if (local === null) console.log('note: no local build to compare');
+  else if (local === chain.sha256) console.log('local build/program.so is byte-identical to the deployed program');
+  else console.log(`note: local build ${local} differs. The binary embeds the cargo home path, so set CARGO_HOME=/root/.cargo to reproduce it.`);
   const client = new Yufti(saved.programId);
   for (const a of Object.values(saved.auctions))
     for (const b of a.bids.filter(b => b.salt))

@@ -1,0 +1,706 @@
+{
+  "transactions": [
+    {
+      "auction": "setup",
+      "label": "Fund five throwaway wallets",
+      "result": "success",
+      "signature": "2XftbpcN1k15Yg3pGxUq8QdcLRyQQqVVdbFLEXGz6xcJgnKmQDoWLqhUnxPPxh5ppYR4RXZXN8W1xvYssaMYsmBU",
+      "slot": 537688308,
+      "blockTime": 1798379662,
+      "computeUnits": 750,
+      "events": []
+    },
+    {
+      "auction": "setup",
+      "label": "Create the test token and 2,000 units for the seller",
+      "result": "success",
+      "signature": "2dXtHPB6bK4BYmZdba5SQgHk1YR6EkmoBMYsJKiFMdv4ant3hxt2bxRiotdiZvVo5S6FqaJ8AwpifZpMuyZpgt8x",
+      "slot": 537688314,
+      "blockTime": 1798379664,
+      "computeUnits": 13984,
+      "events": []
+    },
+    {
+      "auction": "setup",
+      "label": "Create token accounts for the bidders",
+      "result": "success",
+      "signature": "2d6B9QJ8gbn8LRLepXPoLnDv1d9qBif6iNkXJv1BUvnHT5kSmtsTt9BLg2MPvAk1MN9GjqmhUFcS4GJTUAk2Nt4v",
+      "slot": 537688320,
+      "blockTime": 1798379665,
+      "computeUnits": 58572,
+      "events": []
+    },
+    {
+      "auction": "full",
+      "label": "Seller creates the auction",
+      "result": "success",
+      "signature": "28o8M1sUHWpKZpDanTD2xF1QDm6qWSiABEYCehyj7ZX8yiZ7rb4kW4qUSdKT821dtrpxS23xC3ywyHf5gnZ2Yg52",
+      "slot": 537688325,
+      "blockTime": 1798379667,
+      "computeUnits": 25992,
+      "events": [
+        {
+          "event": "AuctionCreated",
+          "auction": "2dJwUne7BcP9Gu9Ps93bAQEKf6f7W7aKQVteyUBtLwnT",
+          "seller": "BwFGxZZKGZopUAZwxdB5jhDdvGW65A4GEJVHMarpysQN",
+          "mint": "F5JJDD9hp65dQpXWbCmMahPhAr6S7LTC8VvnnyFkmhoH",
+          "item_amount": "1000",
+          "reserve": "8000000",
+          "deposit": "20000000",
+          "bond": "5000000",
+          "commit_end": "537688485",
+          "reveal_end": "537688685",
+          "grace_end": "537693685"
+        }
+      ]
+    },
+    {
+      "auction": "full",
+      "label": "bola seals a bid",
+      "result": "success",
+      "signature": "Znb9psrgXgEzJuJkAqzXAZsyeiv4EU22j9Nutk2XPJGZ1p9qk3CdtSQ3WqsAKxazKGrbvPtVzBU8o8TgJ7pLsot",
+      "slot": 537688332,
+      "blockTime": 1798379668,
+      "computeUnits": 18149,
+      "events": [
+        {
+          "event": "BidSealed",
+          "auction": "2dJwUne7BcP9Gu9Ps93bAQEKf6f7W7aKQVteyUBtLwnT",
+          "bidder": "A8RGDTgzMvJ9LAMYo8HV79tRkmKBwyWG5T6n81s3jC6U",
+          "commitment": "C57PMgKWnnr8Kj4sE6KZQXdd23jMaBAvEQGxtLE5m13s"
+        }
+      ]
+    },
+    {
+      "auction": "full",
+      "label": "chidi seals a bid",
+      "result": "success",
+      "signature": "5mXjEj91xMZrAoEdDoQkt4zGEUrVYh9p15os7cCtFnSKdwYPN9Hk2PtLNF3EWE5gFBaRJSmagUs4EAXokEk4bm44",
+      "slot": 537688332,
+      "blockTime": 1798379668,
+      "computeUnits": 16649,
+      "events": [
+        {
+          "event": "BidSealed",
+          "auction": "2dJwUne7BcP9Gu9Ps93bAQEKf6f7W7aKQVteyUBtLwnT",
+          "bidder": "8wFDDrtYhf6xd23aeYDXMRSC12CeS5kJ6cHh44jEj8so",
+          "commitment": "C7cn9hqCTK7rTjadzhsebutrMftyewGBk1yjBctWRPeC"
+        }
+      ]
+    },
+    {
+      "auction": "full",
+      "label": "ada seals a bid",
+      "result": "success",
+      "signature": "56tBZDRr6vL6XeeWTnzeH6KushsMn79qxmi5JeyeAQznsm9DSnmf5tJt8dC7gy6eVwGCyZjrVCQZXpmbVPV6Fnhc",
+      "slot": 537688332,
+      "blockTime": 1798379668,
+      "computeUnits": 18149,
+      "events": [
+        {
+          "event": "BidSealed",
+          "auction": "2dJwUne7BcP9Gu9Ps93bAQEKf6f7W7aKQVteyUBtLwnT",
+          "bidder": "9z8HWv6riFurUS5osFzLUwE8dhDfnxRgPm75vz1vvSJW",
+          "commitment": "G3UGWqiSgtGzBoM5AKSg2KH5bX55ixY2jLommVTY8tu4"
+        }
+      ]
+    },
+    {
+      "auction": "full",
+      "label": "dayo copies Bola's commitment",
+      "result": "success",
+      "signature": "29NRJ52cftJtoSbbdvydMJJaz15JCXCNJCTawpH2VLWC79Qr4e5gzzC7Wucf4Cd3nbntkHkDa6eNoqs34z1FvS3o",
+      "slot": 537688340,
+      "blockTime": 1798379670,
+      "computeUnits": 19649,
+      "events": [
+        {
+          "event": "BidSealed",
+          "auction": "2dJwUne7BcP9Gu9Ps93bAQEKf6f7W7aKQVteyUBtLwnT",
+          "bidder": "BBKnztAmYQfaAkrWsvnSWbHJVnz7prLTbrHANiyAQSub",
+          "commitment": "C57PMgKWnnr8Kj4sE6KZQXdd23jMaBAvEQGxtLE5m13s"
+        }
+      ]
+    },
+    {
+      "auction": "full",
+      "label": "Reveal during the commit phase",
+      "result": "rejected",
+      "error": {
+        "code": 1029,
+        "name": "RevealNotOpen"
+      },
+      "signature": "63bsxEputdCq5MaUtWniMzHyFj2tTSN7Xh8cL7vj15fTstLdtG9kRYS32hjxRVJ7WdC5R5T8JKT3P4ywRas3WU1F",
+      "slot": 537688345,
+      "blockTime": 1798379671,
+      "computeUnits": 29764
+    },
+    {
+      "auction": "full",
+      "label": "Seller bids on their own auction",
+      "result": "rejected",
+      "error": {
+        "code": 1027,
+        "name": "SellerCannotBid"
+      },
+      "signature": "2XipeNAaRWE9zosszG1fjRNk96Dq8UUVRcGa5ajUjJFScLs11rKogz6PAFTmEjvquDQ9mNaMZqs7x9zahDuu9mkQ",
+      "slot": 537688346,
+      "blockTime": 1798379672,
+      "computeUnits": 14108
+    },
+    {
+      "auction": "full",
+      "label": "Ada raises her bid after sealing it",
+      "result": "rejected",
+      "error": {
+        "code": 1031,
+        "name": "SealBroken"
+      },
+      "signature": "2v9aB5xWbmRsm5REvGx9LZFqA8xbzzBZ55yYx5GEJdDJPifbhP1V2RPt3LonqaTa8KWjBqwcaXcePEoueUk2m94r",
+      "slot": 537688493,
+      "blockTime": 1798379707,
+      "computeUnits": 19280
+    },
+    {
+      "auction": "full",
+      "label": "Ada reveals with the wrong salt",
+      "result": "rejected",
+      "error": {
+        "code": 1031,
+        "name": "SealBroken"
+      },
+      "signature": "28UMWwcaR9zYVH9HcTyZjEnremvWnL8V1p6VNMbfG6nhcK5r8GwXi2QadFPxFErbC2mrN4R5bG72SMNX4tm4aDdR",
+      "slot": 537688494,
+      "blockTime": 1798379708,
+      "computeUnits": 19280
+    },
+    {
+      "auction": "full",
+      "label": "ada opens her envelope",
+      "result": "success",
+      "signature": "YmHNLdem2SxpJ5mzKHwixUwjDDmTzQ74UXaJ6uATPQwVyJgSt8tN42rcqy8JaB8myLpTroKa2Sj1sF9x45mDKcs",
+      "slot": 537688500,
+      "blockTime": 1798379709,
+      "computeUnits": 20813,
+      "events": [
+        {
+          "event": "BidOpened",
+          "auction": "2dJwUne7BcP9Gu9Ps93bAQEKf6f7W7aKQVteyUBtLwnT",
+          "bidder": "9z8HWv6riFurUS5osFzLUwE8dhDfnxRgPm75vz1vvSJW",
+          "amount": "12000000",
+          "leader": "9z8HWv6riFurUS5osFzLUwE8dhDfnxRgPm75vz1vvSJW",
+          "highest": "12000000",
+          "second": "0"
+        }
+      ]
+    },
+    {
+      "auction": "full",
+      "label": "bola opens the envelope",
+      "result": "success",
+      "signature": "4rPNUV55VxJVKZMGQ1Gb6zrcMdEh7E84bcN7XuZEVnYYMQJHUcSbufiVwng4bYF97odbu3hYjDF5BMia2eGMZRhz",
+      "slot": 537688506,
+      "blockTime": 1798379711,
+      "computeUnits": 31313,
+      "events": [
+        {
+          "event": "BidOpened",
+          "auction": "2dJwUne7BcP9Gu9Ps93bAQEKf6f7W7aKQVteyUBtLwnT",
+          "bidder": "A8RGDTgzMvJ9LAMYo8HV79tRkmKBwyWG5T6n81s3jC6U",
+          "amount": "18000000",
+          "leader": "A8RGDTgzMvJ9LAMYo8HV79tRkmKBwyWG5T6n81s3jC6U",
+          "highest": "18000000",
+          "second": "12000000"
+        }
+      ]
+    },
+    {
+      "auction": "full",
+      "label": "chidi opens the envelope",
+      "result": "success",
+      "signature": "nCE644rqYjLMskAUwEmNxc5hmixeMgMQCN933R29YbXPnNpSNWe2HPz5wqA1wF5sakHPxmEDJbcqcFiYr74xpYb",
+      "slot": 537688514,
+      "blockTime": 1798379713,
+      "computeUnits": 19306,
+      "events": [
+        {
+          "event": "BidOpened",
+          "auction": "2dJwUne7BcP9Gu9Ps93bAQEKf6f7W7aKQVteyUBtLwnT",
+          "bidder": "8wFDDrtYhf6xd23aeYDXMRSC12CeS5kJ6cHh44jEj8so",
+          "amount": "15000000",
+          "leader": "A8RGDTgzMvJ9LAMYo8HV79tRkmKBwyWG5T6n81s3jC6U",
+          "highest": "18000000",
+          "second": "15000000"
+        }
+      ]
+    },
+    {
+      "auction": "full",
+      "label": "dayo replays Bola's now public amount and salt",
+      "result": "rejected",
+      "error": {
+        "code": 1031,
+        "name": "SealBroken"
+      },
+      "signature": "vQdKVQPjVWwR9nGU28RwTq7uSyCg7EBpWLePQLW2LHPxJu4yTUdMhxBCe5hsKTaqKyuLNyhch25Qnq4p82pTm9c",
+      "slot": 537688514,
+      "blockTime": 1798379713,
+      "computeUnits": 26780
+    },
+    {
+      "auction": "full",
+      "label": "Settle while bids are still being revealed",
+      "result": "rejected",
+      "error": {
+        "code": 1032,
+        "name": "AuctionRunning"
+      },
+      "signature": "5RiTWRLMqf5wzBjy1814MH65QQVcJisnBDw4oeqNiLLWMFHwcGo9nWMLHnJbSBJjYYZ2X3AKRdATwtxDz1uvSv6v",
+      "slot": 537688515,
+      "blockTime": 1798379713,
+      "computeUnits": 6061
+    },
+    {
+      "auction": "full",
+      "label": "Bola reveals the same envelope twice",
+      "result": "rejected",
+      "error": {
+        "name": "IncorrectProgramId"
+      },
+      "signature": "2rrMieXLS6MXWSx6KZ5tqbyNF32GaPF225PghBpoCoN1gtn9rsLYBcsCYLeN65gaV1zFQzrn1oU2nLJNAKm21joY",
+      "slot": 537688516,
+      "blockTime": 1798379713,
+      "computeUnits": 21465
+    },
+    {
+      "auction": "full",
+      "label": "Ada claims the prize as a loser",
+      "result": "rejected",
+      "error": {
+        "code": 1035,
+        "name": "NotLeader"
+      },
+      "signature": "4HuFkDVnrd9iCpEMguNbLfSZ2PkGLPwb9QPnN7edeePvr3uXAHyYwW38p6Cs78aeKpyDjq7YJYiy4feFRH1jCNti",
+      "slot": 537688694,
+      "blockTime": 1798379756,
+      "computeUnits": 6074
+    },
+    {
+      "auction": "full",
+      "label": "The prize is sent to Ada's token account",
+      "result": "rejected",
+      "error": {
+        "code": 1026,
+        "name": "WrongOwner"
+      },
+      "signature": "3YYfUvuc5koBCHBdw6ABAVdZ1uYXi2SKfYRQgdtcBbcomNwZHfAq7NQurEWNsCYaLHmUZnJKXWzKKf9RatGeHZzs",
+      "slot": 537688694,
+      "blockTime": 1798379756,
+      "computeUnits": 6444
+    },
+    {
+      "auction": "full",
+      "label": "The leader asks for a loser refund",
+      "result": "rejected",
+      "error": {
+        "code": 1036,
+        "name": "LeaderNotRefundable"
+      },
+      "signature": "2aBDFG8VYtNwgnKDdyTPJKKHjvBB4wq8YiqcNhHVNhWis7rdxgz7zjjQKiR6fV9ABS7bTGQ3CRsg8GxA26xB9jcx",
+      "slot": 537688695,
+      "blockTime": 1798379756,
+      "computeUnits": 4763
+    },
+    {
+      "auction": "full",
+      "label": "Expire before the grace period ends",
+      "result": "rejected",
+      "error": {
+        "code": 1033,
+        "name": "GraceRunning"
+      },
+      "signature": "2cxKy3gcyeMZjKTArKDK5w9gBafVFcnnP6WDAEh1MGCtfhmaRGWsGWtxeRdkzVhdtKw3D9aXsSHRJywDKzf7jxnh",
+      "slot": 537688695,
+      "blockTime": 1798379756,
+      "computeUnits": 3683
+    },
+    {
+      "auction": "full",
+      "label": "Seller reclaims despite a winner",
+      "result": "rejected",
+      "error": {
+        "code": 1038,
+        "name": "HasLeader"
+      },
+      "signature": "3DtdAv6BWTRycg6iLyKawi2PKaVV5paxxz9WJ2MivCGpQskiBnvMtqQod94MzatFRA5LL2KK4hNvQeALjntFwEyK",
+      "slot": 537688696,
+      "blockTime": 1798379756,
+      "computeUnits": 4951
+    },
+    {
+      "auction": "full",
+      "label": "Settled by a third party",
+      "result": "success",
+      "signature": "4BHqAh9uE9BVUuAgZiVLqi7wrphSe8Ckx89JaBr8vUEgmXmutuH8gDcfk5x1ahcPQPRMRAwSQVF47kcMSXVnSNbb",
+      "slot": 537688704,
+      "blockTime": 1798379758,
+      "computeUnits": 14249,
+      "events": [
+        {
+          "event": "AuctionSettled",
+          "auction": "2dJwUne7BcP9Gu9Ps93bAQEKf6f7W7aKQVteyUBtLwnT",
+          "winner": "A8RGDTgzMvJ9LAMYo8HV79tRkmKBwyWG5T6n81s3jC6U",
+          "highest": "18000000",
+          "price": "15000000",
+          "refund": "5000000",
+          "tokens": "1000"
+        }
+      ]
+    },
+    {
+      "auction": "full",
+      "label": "Settle again with a losing bid",
+      "result": "rejected",
+      "error": {
+        "code": 1034,
+        "name": "NotOpen"
+      },
+      "signature": "29N99i7PDYbh6TZccdnFdxc1tXFMNVAj8ELMkDTsyyFLiUENzPd9qW8dvZyjXi5UV8uypsKE2TsVu7u4xvtq6jCz",
+      "slot": 537688711,
+      "blockTime": 1798379760,
+      "computeUnits": 5886
+    },
+    {
+      "auction": "full",
+      "label": "ada gets the deposit back",
+      "result": "success",
+      "signature": "27TygcKU1mtgtc6cdcmccjW53VKMABrQQgWDY2SGjCkqS4x5jXBBL9W3d2bYmvgfYKQ2VgRPK8i5NLqWK769JfDx",
+      "slot": 537688712,
+      "blockTime": 1798379760,
+      "computeUnits": 5335,
+      "events": [
+        {
+          "event": "BidRefunded",
+          "auction": "2dJwUne7BcP9Gu9Ps93bAQEKf6f7W7aKQVteyUBtLwnT",
+          "bidder": "9z8HWv6riFurUS5osFzLUwE8dhDfnxRgPm75vz1vvSJW",
+          "deposit": "20000000"
+        }
+      ]
+    },
+    {
+      "auction": "full",
+      "label": "chidi gets the deposit back",
+      "result": "success",
+      "signature": "2G5QW8fQXNwmJaokbXF9fCffDF6qVvjac96FT1pNDKBs123ho5fj9kZ5VLR5i1nya5DxAjG72Gr542h88kBkDGXQ",
+      "slot": 537688712,
+      "blockTime": 1798379760,
+      "computeUnits": 5335,
+      "events": [
+        {
+          "event": "BidRefunded",
+          "auction": "2dJwUne7BcP9Gu9Ps93bAQEKf6f7W7aKQVteyUBtLwnT",
+          "bidder": "8wFDDrtYhf6xd23aeYDXMRSC12CeS5kJ6cHh44jEj8so",
+          "deposit": "20000000"
+        }
+      ]
+    },
+    {
+      "auction": "full",
+      "label": "dayo forfeits the bond",
+      "result": "success",
+      "signature": "3VcKuP7Dke4XVgd9RCPoANnY8gMrxz2XgnUAZjMkj3RdL9hcBUxqYLQh9Npho1Kc1CEncA1JSqXxRVvtp3nmF2XA",
+      "slot": 537688712,
+      "blockTime": 1798379760,
+      "computeUnits": 10960,
+      "events": [
+        {
+          "event": "BondForfeited",
+          "auction": "2dJwUne7BcP9Gu9Ps93bAQEKf6f7W7aKQVteyUBtLwnT",
+          "bidder": "BBKnztAmYQfaAkrWsvnSWbHJVnz7prLTbrHANiyAQSub",
+          "bond": "5000000"
+        }
+      ]
+    },
+    {
+      "auction": "noWinner",
+      "label": "Seller creates the auction",
+      "result": "success",
+      "signature": "Ujv1FwfLQULyfSGy2TJXoukViqDdeRqiuNbnGrb6Lax3ZLtu5aBChjuSkPNHyyqyczeocBhZ7T6wLXEGKvUGSwc",
+      "slot": 537688724,
+      "blockTime": 1798379763,
+      "computeUnits": 27492,
+      "events": [
+        {
+          "event": "AuctionCreated",
+          "auction": "7kdQTmirmC5qg9JzvyZwE1M9WJDxva8vvC8Vfbw75aXz",
+          "seller": "BwFGxZZKGZopUAZwxdB5jhDdvGW65A4GEJVHMarpysQN",
+          "mint": "F5JJDD9hp65dQpXWbCmMahPhAr6S7LTC8VvnnyFkmhoH",
+          "item_amount": "1000",
+          "reserve": "8000000",
+          "deposit": "20000000",
+          "bond": "5000000",
+          "commit_end": "537688844",
+          "reveal_end": "537688964",
+          "grace_end": "537689024"
+        }
+      ]
+    },
+    {
+      "auction": "noWinner",
+      "label": "ada seals a bid",
+      "result": "success",
+      "signature": "59orvR7UJ3UKV9B2EjdB6pM4vzcb4jErhSvviZwpj6WqzgjKHdikTp5F4w4sVvbJ1nwa8uXj3tYkcPs5jR66LWoe",
+      "slot": 537688732,
+      "blockTime": 1798379765,
+      "computeUnits": 18149,
+      "events": [
+        {
+          "event": "BidSealed",
+          "auction": "7kdQTmirmC5qg9JzvyZwE1M9WJDxva8vvC8Vfbw75aXz",
+          "bidder": "9z8HWv6riFurUS5osFzLUwE8dhDfnxRgPm75vz1vvSJW",
+          "commitment": "7Kde6qQYm1NhPV6U9irSmMiwwGGxkW84oVvwpKwQaXXY"
+        }
+      ]
+    },
+    {
+      "auction": "noWinner",
+      "label": "dayo seals a bid",
+      "result": "success",
+      "signature": "3AaEeBCRcDnXRqwL8Joc4gdnysxPNrDfEYjqAzNUcruPuKm9qyo9E1MoEhbWhcso3H9aDa6k1wYzdgGC7aKM5YZ9",
+      "slot": 537688733,
+      "blockTime": 1798379765,
+      "computeUnits": 24149,
+      "events": [
+        {
+          "event": "BidSealed",
+          "auction": "7kdQTmirmC5qg9JzvyZwE1M9WJDxva8vvC8Vfbw75aXz",
+          "bidder": "BBKnztAmYQfaAkrWsvnSWbHJVnz7prLTbrHANiyAQSub",
+          "commitment": "6yonENGPwo8Q7VbvdHtiKTB8VwCoUhckmhwcF6Wu5yum"
+        }
+      ]
+    },
+    {
+      "auction": "noWinner",
+      "label": "ada reveals a bid below the reserve",
+      "result": "success",
+      "signature": "2XNMW8sFXua6Bw5J3ETLWMb5F7bD4i6GEb1i5EhPWapSGfTpmhS5UDboT95c1N3z2GMTLK7rTdkfxi7dSQWbgRvG",
+      "slot": 537688851,
+      "blockTime": 1798379793,
+      "computeUnits": 20795,
+      "events": [
+        {
+          "event": "BidOpened",
+          "auction": "7kdQTmirmC5qg9JzvyZwE1M9WJDxva8vvC8Vfbw75aXz",
+          "bidder": "9z8HWv6riFurUS5osFzLUwE8dhDfnxRgPm75vz1vvSJW",
+          "amount": "6000000",
+          "leader": "BwFGxZZKGZopUAZwxdB5jhDdvGW65A4GEJVHMarpysQN",
+          "highest": "0",
+          "second": "0"
+        }
+      ]
+    },
+    {
+      "auction": "noWinner",
+      "label": "Seller reclaims before the reveal phase ends",
+      "result": "rejected",
+      "error": {
+        "code": 1032,
+        "name": "AuctionRunning"
+      },
+      "signature": "278xkQymRUQp9PLcA82Hu4rSJpfAiULFLCSAmSJBK3Jqk7hMxukRQnLQwkDhZ7QkpEtdcEKYhGivepiiAQPqGXeL",
+      "slot": 537688856,
+      "blockTime": 1798379794,
+      "computeUnits": 6438
+    },
+    {
+      "auction": "noWinner",
+      "label": "Dayo reveals too late",
+      "result": "rejected",
+      "error": {
+        "code": 1030,
+        "name": "RevealClosed"
+      },
+      "signature": "2taPFas15Sbm9JPJ6t5b27LrVgD3Wt2ZTaJu9RVPXdMWM5HCFuvBqN8p4NVtxF4UeGQPAoScmkJz5JMKVNsL3aL",
+      "slot": 537688970,
+      "blockTime": 1798379822,
+      "computeUnits": 25266
+    },
+    {
+      "auction": "noWinner",
+      "label": "Seller reclaims the tokens",
+      "result": "success",
+      "signature": "4LqmmbcJwETKcXFRR2YndKrxkAsPWyuzPzRAq64d7v7zjL73cWvfhEoUgvhCmiddTGSxBA9uQDj5WJKXPS6hUzJF",
+      "slot": 537688976,
+      "blockTime": 1798379823,
+      "computeUnits": 13747,
+      "events": [
+        {
+          "event": "AuctionReclaimed",
+          "auction": "7kdQTmirmC5qg9JzvyZwE1M9WJDxva8vvC8Vfbw75aXz",
+          "seller": "BwFGxZZKGZopUAZwxdB5jhDdvGW65A4GEJVHMarpysQN",
+          "tokens": "1000"
+        }
+      ]
+    },
+    {
+      "auction": "noWinner",
+      "label": "ada gets the deposit back",
+      "result": "success",
+      "signature": "5jjxvsTuSkSRZPQPtCrj2yHEH1264yNAmNLxZm1A2x2tz3y5iaGGhhLUq8aSfmq834GneQVujgrua5TB9462mhRm",
+      "slot": 537688977,
+      "blockTime": 1798379823,
+      "computeUnits": 6835,
+      "events": [
+        {
+          "event": "BidRefunded",
+          "auction": "7kdQTmirmC5qg9JzvyZwE1M9WJDxva8vvC8Vfbw75aXz",
+          "bidder": "9z8HWv6riFurUS5osFzLUwE8dhDfnxRgPm75vz1vvSJW",
+          "deposit": "20000000"
+        }
+      ]
+    },
+    {
+      "auction": "noWinner",
+      "label": "dayo forfeits the bond",
+      "result": "success",
+      "signature": "Xk6j64ysWUYTcG8Q2m9gUqRcLXsCvLa7v8tTfkUwFTUUF6yR4wCgBVRTvrmTUBRTW7abDKPZm5otcKjU6n82FRo",
+      "slot": 537688977,
+      "blockTime": 1798379823,
+      "computeUnits": 15460,
+      "events": [
+        {
+          "event": "BondForfeited",
+          "auction": "7kdQTmirmC5qg9JzvyZwE1M9WJDxva8vvC8Vfbw75aXz",
+          "bidder": "BBKnztAmYQfaAkrWsvnSWbHJVnz7prLTbrHANiyAQSub",
+          "bond": "5000000"
+        }
+      ]
+    },
+    {
+      "auction": "noWinner",
+      "label": "Seller reclaims twice",
+      "result": "rejected",
+      "error": {
+        "code": 1034,
+        "name": "NotOpen"
+      },
+      "signature": "2rTYFaHHS1QnA2RS97wtCE931ZVmKj7LYjrRPYLWAuMdeguYu6DdCyDPi14cgj6GebHZiwu3iCdfqfqwaPaEhPrc",
+      "slot": 537688984,
+      "blockTime": 1798379825,
+      "computeUnits": 6267
+    }
+  ],
+  "cluster": "devnet",
+  "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  "programId": "DGbEA2a6DH65vRyWUyymZj8zbQJ9D14ApLhJxw2z2nVJ",
+  "programData": "EwQfawbsK2S5acbj43pe8GG6zdUquCsUwkuNH1dGYgrU",
+  "deploySlot": 537688181,
+  "sha256": "00b855088ed291c4673bb15618d90e3c9d46db3640609e846213ac266e420686",
+  "bytes": 186848,
+  "buildSha256": "00b855088ed291c4673bb15618d90e3c9d46db3640609e846213ac266e420686",
+  "sourceSha256": "b348fe1fb5cfe1b26b46f1e48a8408416109b7cfb8f9887b3fcec2ce5176c5ca",
+  "startedAt": "2026-12-27T13:54:21.601Z",
+  "deploySignature": "2Lo8BQLS9uZSsH1jon55K8oDgtU6Eg4XqYUtmt7NnHLqPBwKkG42Qeh59L9vL2UuffuZ57x1FGP8MZ8CAcRwCAeE",
+  "actors": {
+    "seller": "BwFGxZZKGZopUAZwxdB5jhDdvGW65A4GEJVHMarpysQN",
+    "ada": "9z8HWv6riFurUS5osFzLUwE8dhDfnxRgPm75vz1vvSJW",
+    "bola": "A8RGDTgzMvJ9LAMYo8HV79tRkmKBwyWG5T6n81s3jC6U",
+    "chidi": "8wFDDrtYhf6xd23aeYDXMRSC12CeS5kJ6cHh44jEj8so",
+    "dayo": "BBKnztAmYQfaAkrWsvnSWbHJVnz7prLTbrHANiyAQSub"
+  },
+  "mint": "F5JJDD9hp65dQpXWbCmMahPhAr6S7LTC8VvnnyFkmhoH",
+  "auctions": {
+    "full": {
+      "title": "Auction 1: Bola bids highest and pays Chidi's price",
+      "address": "2dJwUne7BcP9Gu9Ps93bAQEKf6f7W7aKQVteyUBtLwnT",
+      "auctionId": "1",
+      "seller": "seller",
+      "vault": "HwriJaASxpMhVMdakDKz94KbssYtjZ4ZrcpL7R84QAtC",
+      "item_amount": "1000",
+      "reserve": "8000000",
+      "deposit": "20000000",
+      "bond": "5000000",
+      "commit_end": "537688485",
+      "reveal_end": "537688685",
+      "grace_end": "537693685",
+      "bids": [
+        {
+          "bidder": "ada",
+          "amount": "12000000",
+          "salt": "5d20611ca8521d1bfa7b8214e750e91d5abe846568983f997f109e3031dcfc77",
+          "commitment": "G3UGWqiSgtGzBoM5AKSg2KH5bX55ixY2jLommVTY8tu4"
+        },
+        {
+          "bidder": "bola",
+          "amount": "18000000",
+          "salt": "b1af254260238ff81d9c21f472b1e92a87c7e0fb7786fd3fff219e2e2fa21df6",
+          "commitment": "C57PMgKWnnr8Kj4sE6KZQXdd23jMaBAvEQGxtLE5m13s"
+        },
+        {
+          "bidder": "chidi",
+          "amount": "15000000",
+          "salt": "40205662ea753d0621ad6b3e709501eb477928468abd7bb3094fba0fcb42a01a",
+          "commitment": "C7cn9hqCTK7rTjadzhsebutrMftyewGBk1yjBctWRPeC"
+        },
+        {
+          "bidder": "dayo",
+          "copied": "bola",
+          "commitment": "C57PMgKWnnr8Kj4sE6KZQXdd23jMaBAvEQGxtLE5m13s"
+        }
+      ],
+      "outcome": {
+        "status": "Settled",
+        "winner": "bola",
+        "highest": "18000000",
+        "price": "15000000",
+        "tokens": "1000",
+        "bondsLocked": "5000000"
+      }
+    },
+    "noWinner": {
+      "title": "Auction 2: no valid bid, so the seller takes the tokens back",
+      "address": "7kdQTmirmC5qg9JzvyZwE1M9WJDxva8vvC8Vfbw75aXz",
+      "auctionId": "2",
+      "seller": "seller",
+      "vault": "124Esnh6hbswBpKNe7xYb2Mj4f7YbdU9jzLiGcaJpPXa",
+      "item_amount": "1000",
+      "reserve": "8000000",
+      "deposit": "20000000",
+      "bond": "5000000",
+      "commit_end": "537688844",
+      "reveal_end": "537688964",
+      "grace_end": "537689024",
+      "bids": [
+        {
+          "bidder": "ada",
+          "amount": "6000000",
+          "salt": "b69124c362e687a60a08510a0463f7213f352ae3334198d527cae558800ddc65",
+          "commitment": "7Kde6qQYm1NhPV6U9irSmMiwwGGxkW84oVvwpKwQaXXY"
+        },
+        {
+          "bidder": "dayo",
+          "amount": "16000000",
+          "salt": "eb488e9160a7724b689f25ca1d2fadb3e8fd4865e547e6cd6e3d01363cd59083",
+          "commitment": "6yonENGPwo8Q7VbvdHtiKTB8VwCoUhckmhwcF6Wu5yum"
+        }
+      ],
+      "outcome": {
+        "status": "Reclaimed",
+        "winner": null,
+        "bondsLocked": "5000000"
+      }
+    }
+  },
+  "secretsNote": "Salts and amounts below were secret until reveal. dayo never revealed.",
+  "balances": {
+    "startLamports": "50000000",
+    "auctionRent": "932150",
+    "openedRent": "535600",
+    "seller": "63135700",
+    "ada": "50000000",
+    "bola": "35000000",
+    "chidi": "50000000",
+    "dayo": "40000000"
+  },
+  "finishedAt": "2026-12-27T13:57:08.601Z"
+}
