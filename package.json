@@ -1,0 +1,23 @@
+{
+  "name": "yufti",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sealed-bid, second-price SPL token auction on Solana, written in Qora.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@solana/web3.js": "1.98.4",
+    "litesvm": "1.6.5"
+  },
+  "scripts": {
+    "build": "bash scripts/build.sh",
+    "prove": "bash scripts/prove.sh",
+    "pretest": "bash scripts/build.sh",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "mutants": "node scripts/mutants.mjs",
+    "devnet": "NODE_USE_ENV_PROXY=1 node scripts/devnet.mjs"
+  }
+}

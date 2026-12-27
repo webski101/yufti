@@ -1,0 +1,111 @@
+{
+  "killed": 21,
+  "total": 21,
+  "results": [
+    {
+      "mutant": "skip the seal check",
+      "killed": true,
+      "failingTests": 3
+    },
+    {
+      "mutant": "ties go to the last reveal",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "reserve is exclusive",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "bids may exceed the deposit",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "reveal during the last commit slot",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "reveal has no end",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "commit closes a slot early",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "seller may bid",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "settle during the last reveal slot",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "anyone can win",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "tokens go to any account",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "donated tokens break close",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "settle leaves the auction open",
+      "killed": true,
+      "failingTests": 4
+    },
+    {
+      "mutant": "any vault is accepted",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "leader takes a loser refund",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "refund from another auction",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "ghosts keep their bond",
+      "killed": true,
+      "failingTests": 4
+    },
+    {
+      "mutant": "expire during the last grace slot",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "seller reclaims despite a winner",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "any vault can be reclaimed",
+      "killed": true,
+      "failingTests": 1
+    },
+    {
+      "mutant": "reclaim to any account",
+      "killed": true,
+      "failingTests": 1
+    }
+  ]
+}
